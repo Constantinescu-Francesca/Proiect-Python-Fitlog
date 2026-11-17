@@ -772,12 +772,10 @@ class paginadestart(QMainWindow):
             f"border-image:url({BG_PATH});\n"
             f"}}"
         )
-        widgetprincipal.setContentsMargins(35, 15, 35, 60)
+        widgetprincipal.setContentsMargins(35, 40, 35, 60)
         layout = QVBoxLayout(widgetprincipal)
+        layout.addSpacing(25)
 
-
-        top_bar = QHBoxLayout()
-        top_bar.addStretch()
 
         pixmap_meniu = QPixmap(18, 18)
         pixmap_meniu.fill(Qt.GlobalColor.transparent)
@@ -786,33 +784,30 @@ class paginadestart(QMainWindow):
         pen.setWidth(2)
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         painter.setPen(pen)
-        painter.drawLine(4, 6, 20, 6)
-        painter.drawLine(4, 12, 20, 12)
-        painter.drawLine(4, 18, 20, 18)
+        painter.drawLine(3, 4, 15, 4)
+        painter.drawLine(3, 9, 15, 9)
+        painter.drawLine(3, 14, 15, 14)
         painter.end()
 
-        self.btn_meniu = QPushButton()
+        self.btn_meniu = QPushButton(widgetprincipal)
         self.btn_meniu.setIcon(QIcon(pixmap_meniu))
-        self.btn_meniu.setIconSize(QSize(22, 22))
-        self.btn_meniu.setFixedSize(42, 42)
+        self.btn_meniu.setIconSize(QSize(18, 18))
+        self.btn_meniu.setGeometry(338, 12, 30, 30)
         self.btn_meniu.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_meniu.setStyleSheet(
             "QPushButton {"
             "    background-color: #F2F2F2;"
             "    border: 1px solid #CCCCCC;"
-            "    border-radius: 12px;"
+            "    border-radius: 9px;"
             "}"
             "QPushButton:hover {"
             "    background-color: #E0E0E0;"
             "}"
         )
         self.btn_meniu.clicked.connect(self.deschide_meniu)
-        top_bar.addWidget(self.btn_meniu)
-        layout.addLayout(top_bar)
-        layout.addSpacing(8)
+        # --- SFÂRȘIT BUTON MENIU ---
 
-
-
+        # --- CADRAN CALENDAR SĂPTĂMÂNAL ---
         calendar_card = QWidget()
         calendar_card.setObjectName("calendar_card")
         calendar_card.setStyleSheet(
@@ -1004,7 +999,7 @@ class paginadestart(QMainWindow):
             "    text-align: left;"
             "}"
             "QPushButton:hover {"
-            "    background-color: black;"
+            "    background-color: pink;"
             "    color: white;"
             "    border: 1px solid black;"
             "}"
@@ -1016,19 +1011,19 @@ class paginadestart(QMainWindow):
         btn_opt_calendar.clicked.connect(self.deschide_calendar)
         sidebar_layout.addWidget(btn_opt_calendar)
 
-        btn_opt_progres = QPushButton("Progress")
+        btn_opt_progres = QPushButton("Progres")
         btn_opt_progres.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_opt_progres.setStyleSheet(stil_optiune_meniu)
         btn_opt_progres.clicked.connect(self.deschide_progres)
         sidebar_layout.addWidget(btn_opt_progres)
 
-        btn_opt_politica = QPushButton("Help")
+        btn_opt_politica = QPushButton("Politica / Ajutor")
         btn_opt_politica.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_opt_politica.setStyleSheet(stil_optiune_meniu)
         btn_opt_politica.clicked.connect(self.deschide_politica)
         sidebar_layout.addWidget(btn_opt_politica)
 
-        btn_opt_cont = QPushButton("Account")
+        btn_opt_cont = QPushButton("Cont")
         btn_opt_cont.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_opt_cont.setStyleSheet(stil_optiune_meniu)
         btn_opt_cont.clicked.connect(self.deschide_cont)
@@ -1036,7 +1031,9 @@ class paginadestart(QMainWindow):
 
         sidebar_layout.addStretch()
         self.sidebar.hide()
+        # --- SFÂRȘIT BARĂ LATERALĂ ---
 
+        self.btn_meniu.raise_()
         self.setCentralWidget(widgetprincipal)
 
     def deschide_meniu(self):
@@ -2526,3 +2523,4 @@ if __name__ == "__main__":
     app_principal.show()
 
     sys.exit(app.exec())
+
