@@ -4,8 +4,8 @@ import sqlite3
 import hashlib
 import re
 
-from PyQt6.QtCore import Qt, QEvent, QTimer, QDate
-from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap, QAction, QIntValidator
+from PyQt6.QtCore import Qt, QEvent, QTimer, QDate, QSize
+from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap, QAction, QIntValidator, QPen
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QLabel, QVBoxLayout, QPushButton, QMainWindow,
     QGraphicsDropShadowEffect, QLineEdit, QComboBox, QHBoxLayout, QScrollArea,
@@ -556,6 +556,202 @@ class food(QMainWindow):
             self.close()
 
 
+class PaginaCalendar(QMainWindow):
+    def __init__(self, fereastra_inapoi=None):
+        super().__init__()
+        self.fereastra_inapoi = fereastra_inapoi
+        self.setWindowTitle('Fitlog - Calendar')
+        self.resize(380, 720)
+        self.setFixedHeight(720)
+        self.setFixedWidth(380)
+
+        widgetprincipal = QWidget()
+        widgetprincipal.setObjectName('widgetprincipal')
+        widgetprincipal.setStyleSheet(
+            f"#widgetprincipal{{\n"
+            f"border-image:url({BG_PATH});\n"
+            f"}}"
+        )
+        widgetprincipal.setContentsMargins(40, 5, 40, 70)
+        layout = QVBoxLayout(widgetprincipal)
+        header_layout = QHBoxLayout()
+
+        btn_back = QPushButton("←")
+        btn_back.setFixedSize(40, 40)
+        btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_back.setStyleSheet(
+            "QPushButton {"
+            "    color: black; "
+            "    font-size: 26px; "
+            "    font-weight: bold; "
+            "    background: transparent; "
+            "    border: none; "
+            "}"
+            "QPushButton:hover {"
+            "    color: white; "
+            "}"
+        )
+        btn_back.clicked.connect(self.go_back)
+        header_layout.addWidget(btn_back)
+        header_layout.addStretch()
+
+        layout.addLayout(header_layout)
+        layout.addStretch()
+        self.setCentralWidget(widgetprincipal)
+
+    def go_back(self):
+        if self.fereastra_inapoi:
+            self.fereastra_inapoi.show()
+            self.close()
+
+
+class PaginaProgres(QMainWindow):
+    def __init__(self, fereastra_inapoi=None):
+        super().__init__()
+        self.fereastra_inapoi = fereastra_inapoi
+        self.setWindowTitle('Fitlog - Progres')
+        self.resize(380, 720)
+        self.setFixedHeight(720)
+        self.setFixedWidth(380)
+
+        widgetprincipal = QWidget()
+        widgetprincipal.setObjectName('widgetprincipal')
+        widgetprincipal.setStyleSheet(
+            f"#widgetprincipal{{\n"
+            f"border-image:url({BG_PATH});\n"
+            f"}}"
+        )
+        widgetprincipal.setContentsMargins(40, 5, 40, 70)
+        layout = QVBoxLayout(widgetprincipal)
+        header_layout = QHBoxLayout()
+
+        btn_back = QPushButton("←")
+        btn_back.setFixedSize(40, 40)
+        btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_back.setStyleSheet(
+            "QPushButton {"
+            "    color: black; "
+            "    font-size: 26px; "
+            "    font-weight: bold; "
+            "    background: transparent; "
+            "    border: none; "
+            "}"
+            "QPushButton:hover {"
+            "    color: white; "
+            "}"
+        )
+        btn_back.clicked.connect(self.go_back)
+        header_layout.addWidget(btn_back)
+        header_layout.addStretch()
+
+        layout.addLayout(header_layout)
+        layout.addStretch()
+        self.setCentralWidget(widgetprincipal)
+
+    def go_back(self):
+        if self.fereastra_inapoi:
+            self.fereastra_inapoi.show()
+            self.close()
+
+
+class PaginaPoliticaAjutor(QMainWindow):
+    def __init__(self, fereastra_inapoi=None):
+        super().__init__()
+        self.fereastra_inapoi = fereastra_inapoi
+        self.setWindowTitle('Fitlog - Politica / Ajutor')
+        self.resize(380, 720)
+        self.setFixedHeight(720)
+        self.setFixedWidth(380)
+
+        widgetprincipal = QWidget()
+        widgetprincipal.setObjectName('widgetprincipal')
+        widgetprincipal.setStyleSheet(
+            f"#widgetprincipal{{\n"
+            f"border-image:url({BG_PATH});\n"
+            f"}}"
+        )
+        widgetprincipal.setContentsMargins(40, 5, 40, 70)
+        layout = QVBoxLayout(widgetprincipal)
+        header_layout = QHBoxLayout()
+
+        btn_back = QPushButton("←")
+        btn_back.setFixedSize(40, 40)
+        btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_back.setStyleSheet(
+            "QPushButton {"
+            "    color: black; "
+            "    font-size: 26px; "
+            "    font-weight: bold; "
+            "    background: transparent; "
+            "    border: none; "
+            "}"
+            "QPushButton:hover {"
+            "    color: white; "
+            "}"
+        )
+        btn_back.clicked.connect(self.go_back)
+        header_layout.addWidget(btn_back)
+        header_layout.addStretch()
+
+        layout.addLayout(header_layout)
+        layout.addStretch()
+        self.setCentralWidget(widgetprincipal)
+
+    def go_back(self):
+        if self.fereastra_inapoi:
+            self.fereastra_inapoi.show()
+            self.close()
+
+
+class PaginaCont(QMainWindow):
+    def __init__(self, fereastra_inapoi=None):
+        super().__init__()
+        self.fereastra_inapoi = fereastra_inapoi
+        self.setWindowTitle('Fitlog - Cont')
+        self.resize(380, 720)
+        self.setFixedHeight(720)
+        self.setFixedWidth(380)
+
+        widgetprincipal = QWidget()
+        widgetprincipal.setObjectName('widgetprincipal')
+        widgetprincipal.setStyleSheet(
+            f"#widgetprincipal{{\n"
+            f"border-image:url({BG_PATH});\n"
+            f"}}"
+        )
+        widgetprincipal.setContentsMargins(40, 5, 40, 70)
+        layout = QVBoxLayout(widgetprincipal)
+        header_layout = QHBoxLayout()
+
+        btn_back = QPushButton("←")
+        btn_back.setFixedSize(40, 40)
+        btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_back.setStyleSheet(
+            "QPushButton {"
+            "    color: black; "
+            "    font-size: 26px; "
+            "    font-weight: bold; "
+            "    background: transparent; "
+            "    border: none; "
+            "}"
+            "QPushButton:hover {"
+            "    color: white; "
+            "}"
+        )
+        btn_back.clicked.connect(self.go_back)
+        header_layout.addWidget(btn_back)
+        header_layout.addStretch()
+
+        layout.addLayout(header_layout)
+        layout.addStretch()
+        self.setCentralWidget(widgetprincipal)
+
+    def go_back(self):
+        if self.fereastra_inapoi:
+            self.fereastra_inapoi.show()
+            self.close()
+
+
 class paginadestart(QMainWindow):
     def __init__(self, fereastra_alege=None):
         super().__init__()
@@ -576,8 +772,45 @@ class paginadestart(QMainWindow):
             f"border-image:url({BG_PATH});\n"
             f"}}"
         )
-        widgetprincipal.setContentsMargins(35, 50, 35, 60)
+        widgetprincipal.setContentsMargins(35, 15, 35, 60)
         layout = QVBoxLayout(widgetprincipal)
+
+
+        top_bar = QHBoxLayout()
+        top_bar.addStretch()
+
+        pixmap_meniu = QPixmap(18, 18)
+        pixmap_meniu.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap_meniu)
+        pen = QPen(QColor("#444444"))
+        pen.setWidth(2)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        painter.setPen(pen)
+        painter.drawLine(4, 6, 20, 6)
+        painter.drawLine(4, 12, 20, 12)
+        painter.drawLine(4, 18, 20, 18)
+        painter.end()
+
+        self.btn_meniu = QPushButton()
+        self.btn_meniu.setIcon(QIcon(pixmap_meniu))
+        self.btn_meniu.setIconSize(QSize(22, 22))
+        self.btn_meniu.setFixedSize(42, 42)
+        self.btn_meniu.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_meniu.setStyleSheet(
+            "QPushButton {"
+            "    background-color: #F2F2F2;"
+            "    border: 1px solid #CCCCCC;"
+            "    border-radius: 12px;"
+            "}"
+            "QPushButton:hover {"
+            "    background-color: #E0E0E0;"
+            "}"
+        )
+        self.btn_meniu.clicked.connect(self.deschide_meniu)
+        top_bar.addWidget(self.btn_meniu)
+        layout.addLayout(top_bar)
+        layout.addSpacing(8)
+
 
 
         calendar_card = QWidget()
@@ -645,7 +878,7 @@ class paginadestart(QMainWindow):
             btn_zi = QPushButton("01")
             btn_zi.setFixedSize(34, 34)
             btn_zi.setCursor(Qt.CursorShape.PointingHandCursor)
-            btn_zi.clicked.connect(lambda checked, idx=i: self.selecteaza_data(self.zile_date[idx]))
+            btn_zi.clicked.connect(self.selecteaza_data)
             grid_zile.addWidget(btn_zi, 1, i, alignment=Qt.AlignmentFlag.AlignCenter)
             self.butoane_zile.append(btn_zi)
 
@@ -653,19 +886,19 @@ class paginadestart(QMainWindow):
         self.actualizeaza_calendar()
 
         layout.addWidget(calendar_card)
-        layout.addSpacing(30)
-        # --- SFÂRȘIT CADRAN CALENDAR ---
+        layout.addSpacing(20)
+
 
         textwelcome = QLabel("Welcome to your fitness journal!")
         textwelcome.setStyleSheet("color: white; font-size: 35px; font-weight: bold; font-family: Segoe UI;")
         textwelcome.setAlignment(Qt.AlignmentFlag.AlignCenter)
         textwelcome.setWordWrap(True)
         layout.addWidget(textwelcome)
-        layout.addSpacing(30)
+        layout.addSpacing(25)
         textinterest = QLabel("Choose your interest")
         textinterest.setStyleSheet("color: white; font-size: 25px; font-weight: bold; font-family: Segoe UI;")
         layout.addWidget(textinterest, alignment=Qt.AlignmentFlag.AlignHCenter)
-        layout.addSpacing(25)
+        layout.addSpacing(20)
         Sport = QPushButton("Sport")
         Sport.setFixedHeight(50)
         Sport.setFixedWidth(200)
@@ -706,7 +939,139 @@ class paginadestart(QMainWindow):
         layout.addStretch()
         Sport.clicked.connect(self.meniusport)
         Food.clicked.connect(self.meniumancare)
+
+
+        self.overlay = QPushButton(widgetprincipal)
+        self.overlay.setGeometry(0, 0, 380, 720)
+        self.overlay.setStyleSheet("background-color: rgba(0, 0, 0, 110); border: none;")
+        self.overlay.clicked.connect(self.inchide_meniu)
+        self.overlay.hide()
+
+        self.sidebar = QWidget(widgetprincipal)
+        self.sidebar.setObjectName("sidebar")
+        self.sidebar.setGeometry(140, 0, 240, 720)
+        self.sidebar.setStyleSheet(
+            "#sidebar {"
+            "    background-color: #F5F5F5;"
+            "    border-top-left-radius: 22px;"
+            "    border-bottom-left-radius: 22px;"
+            "    border-left: 1px solid #CCCCCC;"
+            "}"
+        )
+        sidebar_layout = QVBoxLayout(self.sidebar)
+        sidebar_layout.setContentsMargins(20, 20, 20, 40)
+        sidebar_layout.setSpacing(15)
+
+        sidebar_header = QHBoxLayout()
+        lbl_meniu = QLabel("Menu")
+        lbl_meniu.setStyleSheet("color: #222222; font-size: 24px; font-weight: bold; font-family: Segoe UI;")
+        sidebar_header.addWidget(lbl_meniu)
+        sidebar_header.addStretch()
+
+        btn_inchide = QPushButton("✕")
+        btn_inchide.setFixedSize(36, 36)
+        btn_inchide.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_inchide.setStyleSheet(
+            "QPushButton {"
+            "    color: #444444;"
+            "    font-size: 18px;"
+            "    font-weight: bold;"
+            "    background-color: #E6E6E6;"
+            "    border: none;"
+            "    border-radius: 10px;"
+            "}"
+            "QPushButton:hover {"
+            "    background-color: #D4D4D4;"
+            "    color: black;"
+            "}"
+        )
+        btn_inchide.clicked.connect(self.inchide_meniu)
+        sidebar_header.addWidget(btn_inchide)
+
+        sidebar_layout.addLayout(sidebar_header)
+        sidebar_layout.addSpacing(15)
+
+        stil_optiune_meniu = (
+            "QPushButton {"
+            "    background-color: white;"
+            "    color: #222222;"
+            "    border: 1px solid #DCDCDC;"
+            "    border-radius: 14px;"
+            "    padding: 12px 16px;"
+            "    font-size: 17px;"
+            "    font-weight: bold;"
+            "    font-family: Segoe UI;"
+            "    text-align: left;"
+            "}"
+            "QPushButton:hover {"
+            "    background-color: black;"
+            "    color: white;"
+            "    border: 1px solid black;"
+            "}"
+        )
+
+        btn_opt_calendar = QPushButton("Calendar")
+        btn_opt_calendar.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_opt_calendar.setStyleSheet(stil_optiune_meniu)
+        btn_opt_calendar.clicked.connect(self.deschide_calendar)
+        sidebar_layout.addWidget(btn_opt_calendar)
+
+        btn_opt_progres = QPushButton("Progress")
+        btn_opt_progres.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_opt_progres.setStyleSheet(stil_optiune_meniu)
+        btn_opt_progres.clicked.connect(self.deschide_progres)
+        sidebar_layout.addWidget(btn_opt_progres)
+
+        btn_opt_politica = QPushButton("Help")
+        btn_opt_politica.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_opt_politica.setStyleSheet(stil_optiune_meniu)
+        btn_opt_politica.clicked.connect(self.deschide_politica)
+        sidebar_layout.addWidget(btn_opt_politica)
+
+        btn_opt_cont = QPushButton("Account")
+        btn_opt_cont.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_opt_cont.setStyleSheet(stil_optiune_meniu)
+        btn_opt_cont.clicked.connect(self.deschide_cont)
+        sidebar_layout.addWidget(btn_opt_cont)
+
+        sidebar_layout.addStretch()
+        self.sidebar.hide()
+
         self.setCentralWidget(widgetprincipal)
+
+    def deschide_meniu(self):
+        self.overlay.show()
+        self.overlay.raise_()
+        self.sidebar.show()
+        self.sidebar.raise_()
+
+    def inchide_meniu(self):
+        self.sidebar.hide()
+        self.overlay.hide()
+
+    def deschide_calendar(self):
+        self.inchide_meniu()
+        self.fereastranoua = PaginaCalendar(fereastra_inapoi=self)
+        self.fereastranoua.show()
+        self.hide()
+
+    def deschide_progres(self):
+        self.inchide_meniu()
+        self.fereastranoua = PaginaProgres(fereastra_inapoi=self)
+        self.fereastranoua.show()
+        self.hide()
+
+    def deschide_politica(self):
+        self.inchide_meniu()
+        self.fereastranoua = PaginaPoliticaAjutor(fereastra_inapoi=self)
+        self.fereastranoua.show()
+        self.hide()
+
+    def deschide_cont(self):
+        self.inchide_meniu()
+        self.fereastranoua = PaginaCont(fereastra_inapoi=self)
+        self.fereastranoua.show()
+        self.hide()
 
     def actualizeaza_calendar(self):
         azi = QDate.currentDate()
@@ -773,9 +1138,12 @@ class paginadestart(QMainWindow):
         self.week_offset += 1
         self.actualizeaza_calendar()
 
-    def selecteaza_data(self, data):
-        self.selected_date = data
-        self.actualizeaza_calendar()
+    def selecteaza_data(self):
+        buton_apasat = self.sender()
+        if buton_apasat in self.butoane_zile:
+            idx = self.butoane_zile.index(buton_apasat)
+            self.selected_date = self.zile_date[idx]
+            self.actualizeaza_calendar()
 
     def meniusport(self):
         self.fereastranoua = sport(fereastra_sport=self)
