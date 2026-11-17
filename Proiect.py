@@ -1011,19 +1011,19 @@ class paginadestart(QMainWindow):
         btn_opt_calendar.clicked.connect(self.deschide_calendar)
         sidebar_layout.addWidget(btn_opt_calendar)
 
-        btn_opt_progres = QPushButton("Progres")
+        btn_opt_progres = QPushButton("Progress")
         btn_opt_progres.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_opt_progres.setStyleSheet(stil_optiune_meniu)
         btn_opt_progres.clicked.connect(self.deschide_progres)
         sidebar_layout.addWidget(btn_opt_progres)
 
-        btn_opt_politica = QPushButton("Politica / Ajutor")
+        btn_opt_politica = QPushButton("Help")
         btn_opt_politica.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_opt_politica.setStyleSheet(stil_optiune_meniu)
         btn_opt_politica.clicked.connect(self.deschide_politica)
         sidebar_layout.addWidget(btn_opt_politica)
 
-        btn_opt_cont = QPushButton("Cont")
+        btn_opt_cont = QPushButton("Account")
         btn_opt_cont.setCursor(Qt.CursorShape.PointingHandCursor)
         btn_opt_cont.setStyleSheet(stil_optiune_meniu)
         btn_opt_cont.clicked.connect(self.deschide_cont)
