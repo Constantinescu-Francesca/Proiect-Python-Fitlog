@@ -4,12 +4,12 @@ import sqlite3
 import hashlib
 import re
 
-from PyQt6.QtCore import Qt, QEvent, QTimer
+from PyQt6.QtCore import Qt, QEvent, QTimer, QDate
 from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap, QAction, QIntValidator
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QLabel, QVBoxLayout, QPushButton, QMainWindow,
     QGraphicsDropShadowEffect, QLineEdit, QComboBox, QHBoxLayout, QScrollArea,
-    QMessageBox
+    QMessageBox, QGridLayout
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -564,6 +564,11 @@ class paginadestart(QMainWindow):
         self.resize(380, 720)
         self.setFixedHeight(720)
         self.setFixedWidth(380)
+
+        self.selected_date = QDate.currentDate()
+        self.week_offset = 0
+        self.zile_date = [QDate.currentDate() for _ in range(7)]
+
         widgetprincipal = QWidget()
         widgetprincipal.setObjectName('widgetprincipal')
         widgetprincipal.setStyleSheet(
@@ -571,18 +576,96 @@ class paginadestart(QMainWindow):
             f"border-image:url({BG_PATH});\n"
             f"}}"
         )
-        widgetprincipal.setContentsMargins(40, 120, 40, 70)
+        widgetprincipal.setContentsMargins(35, 50, 35, 60)
         layout = QVBoxLayout(widgetprincipal)
+
+
+        calendar_card = QWidget()
+        calendar_card.setObjectName("calendar_card")
+        calendar_card.setStyleSheet(
+            "#calendar_card {"
+            "background-color: #EDEDED;"
+            "border-radius: 15px;"
+            "}"
+        )
+        layout_cal = QVBoxLayout(calendar_card)
+        layout_cal.setContentsMargins(10, 10, 10, 12)
+        layout_cal.setSpacing(8)
+
+        header_cal = QHBoxLayout()
+        btn_prev_week = QPushButton("←")
+        btn_prev_week.setFixedSize(30, 26)
+        btn_prev_week.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_prev_week.setStyleSheet(
+            "QPushButton { color: #555555; font-size: 18px; font-weight: bold; background: transparent; border: none; }"
+            "QPushButton:hover { color: black; }"
+        )
+        btn_prev_week.clicked.connect(self.saptamana_anterioara)
+
+        self.lbl_saptamana = QLabel("This week")
+        self.lbl_saptamana.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_saptamana.setStyleSheet(
+            "color: #555555; font-size: 17px; font-weight: bold; font-family: Segoe UI;"
+        )
+
+        btn_next_week = QPushButton("→")
+        btn_next_week.setFixedSize(30, 26)
+        btn_next_week.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_next_week.setStyleSheet(
+            "QPushButton { color: #555555; font-size: 18px; font-weight: bold; background: transparent; border: none; }"
+            "QPushButton:hover { color: black; }"
+        )
+        btn_next_week.clicked.connect(self.saptamana_urmatoare)
+
+        header_cal.addStretch()
+        header_cal.addWidget(btn_prev_week)
+        header_cal.addSpacing(15)
+        header_cal.addWidget(self.lbl_saptamana)
+        header_cal.addSpacing(15)
+        header_cal.addWidget(btn_next_week)
+        header_cal.addStretch()
+
+        layout_cal.addLayout(header_cal)
+
+        grid_zile = QGridLayout()
+        grid_zile.setHorizontalSpacing(4)
+        grid_zile.setVerticalSpacing(4)
+
+        nume_zile = ["Mon", "Tues", "Wed", "Thr", "Fri", "Sat", "Sun"]
+        self.butoane_zile = []
+
+        for i in range(7):
+            lbl_zi = QLabel(nume_zile[i])
+            lbl_zi.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            lbl_zi.setStyleSheet(
+                "color: #555555; font-size: 11px; font-weight: bold; font-family: Segoe UI;"
+            )
+            grid_zile.addWidget(lbl_zi, 0, i, alignment=Qt.AlignmentFlag.AlignCenter)
+
+            btn_zi = QPushButton("01")
+            btn_zi.setFixedSize(34, 34)
+            btn_zi.setCursor(Qt.CursorShape.PointingHandCursor)
+            btn_zi.clicked.connect(lambda checked, idx=i: self.selecteaza_data(self.zile_date[idx]))
+            grid_zile.addWidget(btn_zi, 1, i, alignment=Qt.AlignmentFlag.AlignCenter)
+            self.butoane_zile.append(btn_zi)
+
+        layout_cal.addLayout(grid_zile)
+        self.actualizeaza_calendar()
+
+        layout.addWidget(calendar_card)
+        layout.addSpacing(30)
+        # --- SFÂRȘIT CADRAN CALENDAR ---
+
         textwelcome = QLabel("Welcome to your fitness journal!")
         textwelcome.setStyleSheet("color: white; font-size: 35px; font-weight: bold; font-family: Segoe UI;")
         textwelcome.setAlignment(Qt.AlignmentFlag.AlignCenter)
         textwelcome.setWordWrap(True)
         layout.addWidget(textwelcome)
-        layout.addSpacing(40)
+        layout.addSpacing(30)
         textinterest = QLabel("Choose your interest")
         textinterest.setStyleSheet("color: white; font-size: 25px; font-weight: bold; font-family: Segoe UI;")
         layout.addWidget(textinterest, alignment=Qt.AlignmentFlag.AlignHCenter)
-        layout.addSpacing(35)
+        layout.addSpacing(25)
         Sport = QPushButton("Sport")
         Sport.setFixedHeight(50)
         Sport.setFixedWidth(200)
@@ -624,6 +707,75 @@ class paginadestart(QMainWindow):
         Sport.clicked.connect(self.meniusport)
         Food.clicked.connect(self.meniumancare)
         self.setCentralWidget(widgetprincipal)
+
+    def actualizeaza_calendar(self):
+        azi = QDate.currentDate()
+        luni_curenta = azi.addDays(-(azi.dayOfWeek() - 1))
+        luni_afisata = luni_curenta.addDays(self.week_offset * 7)
+        duminica_afisata = luni_afisata.addDays(6)
+
+        if self.week_offset == 0:
+            self.lbl_saptamana.setText("This week")
+        else:
+            self.lbl_saptamana.setText(f"{luni_afisata.toString('dd MMM')} - {duminica_afisata.toString('dd MMM')}")
+
+        for i in range(7):
+            data_zi = luni_afisata.addDays(i)
+            self.zile_date[i] = data_zi
+            btn = self.butoane_zile[i]
+            btn.setText(data_zi.toString("dd"))
+
+            if data_zi == self.selected_date:
+                btn.setStyleSheet(
+                    "QPushButton {"
+                    "background-color: #F26B6B;"
+                    "color: white;"
+                    "border: none;"
+                    "border-radius: 8px;"
+                    "font-size: 16px;"
+                    "font-weight: bold;"
+                    "font-family: Segoe UI;"
+                    "}"
+                )
+            elif data_zi == azi:
+                btn.setStyleSheet(
+                    "QPushButton {"
+                    "background-color: transparent;"
+                    "color: #F26B6B;"
+                    "border: 1px solid #F26B6B;"
+                    "border-radius: 8px;"
+                    "font-size: 16px;"
+                    "font-weight: bold;"
+                    "font-family: Segoe UI;"
+                    "}"
+                )
+            else:
+                btn.setStyleSheet(
+                    "QPushButton {"
+                    "background-color: transparent;"
+                    "color: #777777;"
+                    "border: none;"
+                    "border-radius: 8px;"
+                    "font-size: 16px;"
+                    "font-weight: bold;"
+                    "font-family: Segoe UI;"
+                    "}"
+                    "QPushButton:hover {"
+                    "background-color: #DFDFDF;"
+                    "}"
+                )
+
+    def saptamana_anterioara(self):
+        self.week_offset -= 1
+        self.actualizeaza_calendar()
+
+    def saptamana_urmatoare(self):
+        self.week_offset += 1
+        self.actualizeaza_calendar()
+
+    def selecteaza_data(self, data):
+        self.selected_date = data
+        self.actualizeaza_calendar()
 
     def meniusport(self):
         self.fereastranoua = sport(fereastra_sport=self)
@@ -879,14 +1031,14 @@ class inregistrare2(QMainWindow):
                             }
                             QScrollBar:vertical {
                                 border: none;
-                                background: rgba(0, 0, 0, 0.05); 
+                                background: rgba(0, 0, 0, 0.05);
                                 width: 4px;                      
                                 margin: 0px;
                                 border-radius: 2px;
                             }
 
                             QScrollBar::handle:vertical {
-                                background: rgba(0, 0, 0, 0.35); 
+                                background: rgba(0, 0, 0, 0.35);
                                 min-height: 30px;
                                 border-radius: 2px;
                             }
@@ -1156,14 +1308,14 @@ class inregistrare(QMainWindow):
                     }
                     QScrollBar:vertical {
                         border: none;
-                        background: rgba(0, 0, 0, 0.05); 
+                        background: rgba(0, 0, 0, 0.05);
                         width: 4px;                      
                         margin: 0px;
                         border-radius: 2px;
                     }
 
                     QScrollBar::handle:vertical {
-                        background: rgba(0, 0, 0, 0.35); 
+                        background: rgba(0, 0, 0, 0.35);
                         min-height: 30px;
                         border-radius: 2px;
                     }
