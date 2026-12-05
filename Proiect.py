@@ -1,21 +1,29 @@
 import os
 import sys
 import sqlite3
+
 import hashlib
 import re
 
-from PyQt6.QtCore import Qt, QEvent, QTimer, QDate, QSize
-from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap, QAction, QIntValidator, QPen
+from PyQt6.QtCore import Qt, QEvent, QTimer, QDate, QSize, QPropertyAnimation, QEasingCurve, QRectF
+from PyQt6.QtGui import (
+    QColor, QFont, QIcon, QPainter, QPixmap, QAction, QIntValidator,
+    QPen, QPainterPath, QBrush
+)
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QLabel, QVBoxLayout, QPushButton, QMainWindow,
     QGraphicsDropShadowEffect, QLineEdit, QComboBox, QHBoxLayout, QScrollArea,
-    QMessageBox, QGridLayout
+    QMessageBox, QGridLayout, QTextEdit, QFileDialog, QGraphicsOpacityEffect
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BG_PATH = os.path.join(BASE_DIR, "pozabackground.jpeg").replace("\\", "/")
+AVATARS_DIR = os.path.join(BASE_DIR, "avatars")
+LOGO_PATH = os.path.join(BASE_DIR, "logo.png")
+
 
 def init_db():
+    os.makedirs(AVATARS_DIR, exist_ok=True)
     conn = sqlite3.connect("fitlog.db")
     cursor = conn.cursor()
     cursor.execute('''
@@ -28,9 +36,51 @@ def init_db():
             height INTEGER,
             weight INTEGER,
             goal TEXT,
-            is_athlete TEXT
+            is_athlete TEXT,
+            avatar_path TEXT,
+            bio TEXT
         )
     ''')
+    cursor.execute("PRAGMA table_info(users)")
+    coloane_existente = {row[1] for row in cursor.fetchall()}
+    if "avatar_path" not in coloane_existente:
+        cursor.execute("ALTER TABLE users ADD COLUMN avatar_path TEXT")
+    if "bio" not in coloane_existente:
+        cursor.execute("ALTER TABLE users ADD COLUMN bio TEXT")
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS workouts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            workout_date TEXT UNIQUE,
+            workout_type TEXT DEFAULT 'Workout',
+            done INTEGER DEFAULT 1
+        )
+    ''')
+    cursor.execute("PRAGMA table_info(workouts)")
+    coloane_workouts = {row[1] for row in cursor.fetchall()}
+    if "workout_type" not in coloane_workouts:
+        cursor.execute("ALTER TABLE workouts ADD COLUMN workout_type TEXT DEFAULT 'Workout'")
+
+    conn.commit()
+    conn.close()
+
+
+def salveaza_antrenament_detaliat(data_str, workout_type="Workout", activ=True):
+    conn = sqlite3.connect("fitlog.db")
+    cursor = conn.cursor()
+    if activ:
+        cursor.execute(
+            """
+            INSERT INTO workouts (workout_date, workout_type, done)
+            VALUES (?, ?, 1)
+            ON CONFLICT(workout_date) DO UPDATE SET
+                workout_type = excluded.workout_type,
+                done = 1
+            """,
+            (data_str, workout_type or "Workout")
+        )
+    else:
+        cursor.execute("DELETE FROM workouts WHERE workout_date = ?", (data_str,))
     conn.commit()
     conn.close()
 
@@ -44,10 +94,121 @@ def is_valid_email(email):
     return re.match(pattern, email) is not None
 
 
+class SplashScreen(QWidget):
+    def __init__(self, on_finished=None):
+        super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        self.on_finished = on_finished
+        self.setFixedSize(380, 720)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+
+        self.setStyleSheet("background-color: #F9A8D4;")
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.addStretch()
+
+        self.badge = QLabel()
+        self.badge.setFixedSize(176, 176)
+        self.badge.setPixmap(self._build_fitlog_badge(176))
+        layout.addWidget(self.badge, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        layout.addStretch()
+
+        self.opacity_effect = QGraphicsOpacityEffect(self)
+        self.opacity_effect.setOpacity(1.0)
+        self.setGraphicsEffect(self.opacity_effect)
+
+        QTimer.singleShot(400, self.start_fade_out)
+
+    def _draw_dumbbell(self, painter: QPainter, cx: float, cy: float, angle: float, scale: float):
+        painter.save()
+        painter.translate(cx, cy)
+        painter.rotate(angle)
+        painter.scale(scale, scale)
+
+        dumbbell_color = QColor("#E282B8")
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(dumbbell_color))
+
+        # Bara centrală
+        painter.drawRoundedRect(QRectF(-34, -4, 68, 8), 4, 4)
+
+        # Greutăți interioare
+        for x_pos in (-22, 14):
+            painter.drawRoundedRect(QRectF(x_pos, -15, 8, 30), 3.5, 3.5)
+
+        # Greutăți exterioare
+        for x_pos in (-32, 24):
+            painter.drawRoundedRect(QRectF(x_pos, -11, 7, 22), 3, 3)
+
+        painter.restore()
+
+    def _build_fitlog_badge(self, size: int) -> QPixmap:
+        pm = QPixmap(size, size)
+        pm.fill(Qt.GlobalColor.transparent)
+
+        painter = QPainter(pm)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
+
+        # Chenar pătrat rotunjit cu fundal roz cald
+        rect = QRectF(6, 6, size - 12, size - 12)
+        path = QPainterPath()
+        path.addRoundedRect(rect, 22, 22)
+
+        painter.fillPath(path, QBrush(QColor("#F9A8D4")))
+        painter.setPen(QPen(QColor("#1A1A1A"), 2.2))
+        painter.drawPath(path)
+
+        # Două gantere încrucișate ca în model
+        painter.setClipPath(path)
+        self._draw_dumbbell(painter, size * 0.52, size * 0.44, -34, 1.15)
+        self._draw_dumbbell(painter, size * 0.48, size * 0.52, 34, 1.15)
+        painter.setClipping(False)
+
+        # Textul "Fitlog" pe mijloc
+        font = QFont("Segoe Script", 30)
+        if not font.exactMatch():
+            font = QFont("Brush Script MT", 32)
+        if not font.exactMatch():
+            font = QFont("Segoe UI", 28)
+        font.setBold(True)
+        font.setItalic(True)
+        painter.setFont(font)
+
+        text_rect = QRectF(10, size * 0.34, size - 20, 62)
+
+        # Contur fin alb pentru lizibilitate peste gantere
+        painter.setPen(QPen(QColor("#FFF0F7"), 3))
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            painter.drawText(text_rect.translated(dx, dy), Qt.AlignmentFlag.AlignCenter, "Fitlog")
+
+        painter.setPen(QColor("#FFFFFF"))
+        painter.drawText(text_rect, Qt.AlignmentFlag.AlignCenter, "Fitlog")
+
+        painter.end()
+        return pm
+
+    def start_fade_out(self):
+        self.anim = QPropertyAnimation(self.opacity_effect, b"opacity")
+        self.anim.setDuration(150)
+        self.anim.setStartValue(1.0)
+        self.anim.setEndValue(0.0)
+        self.anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self.anim.finished.connect(self._finish)
+        self.anim.start()
+
+    def _finish(self):
+        if callable(self.on_finished):
+            self.on_finished()
+        self.close()
+
+
 class Upperbody(QMainWindow):
-    def __init__(self, fereastra_upper=None):
+    def __init__(self, fereastra_upper=None, current_user_email=None):
         super().__init__()
         self.fereastra_upper = fereastra_upper
+        self.current_user_email = current_user_email
         self.setWindowTitle('Fitlog - UpperBody')
         self.resize(380, 720)
         self.setFixedHeight(720)
@@ -201,9 +362,10 @@ class Upperbody(QMainWindow):
 
 
 class Lowerbody(QMainWindow):
-    def __init__(self, fereastra_lower=None):
+    def __init__(self, fereastra_lower=None, current_user_email=None):
         super().__init__()
         self.fereastra_lower = fereastra_lower
+        self.current_user_email = current_user_email
         self.setWindowTitle('Fitlog - LowerBody')
         self.resize(380, 720)
         self.setFixedHeight(720)
@@ -307,9 +469,10 @@ class Lowerbody(QMainWindow):
 
 
 class sport(QMainWindow):
-    def __init__(self, fereastra_sport=None):
+    def __init__(self, fereastra_sport=None, current_user_email=None):
         super().__init__()
         self.fereastra_sport = fereastra_sport
+        self.current_user_email = current_user_email
         self.setWindowTitle('Fitlog - Sport')
         self.resize(380, 720)
         self.setFixedHeight(720)
@@ -460,12 +623,12 @@ class sport(QMainWindow):
         self.setCentralWidget(widgetprincipal)
 
     def paginaupper(self):
-        self.fereastranoua = Upperbody(fereastra_upper=self)
+        self.fereastranoua = Upperbody(fereastra_upper=self, current_user_email=self.current_user_email)
         self.fereastranoua.show()
         self.hide()
 
     def paginalower(self):
-        self.fereastranoua = Lowerbody(fereastra_lower=self)
+        self.fereastranoua = Lowerbody(fereastra_lower=self, current_user_email=self.current_user_email)
         self.fereastranoua.show()
         self.hide()
 
@@ -476,9 +639,10 @@ class sport(QMainWindow):
 
 
 class food(QMainWindow):
-    def __init__(self, fereastra_food=None):
+    def __init__(self, fereastra_food=None, current_user_email=None):
         super().__init__()
         self.fereastra_food = fereastra_food
+        self.current_user_email = current_user_email
         self.setWindowTitle('Fitlog - Food')
         self.resize(380, 720)
         self.setFixedHeight(720)
@@ -557,13 +721,20 @@ class food(QMainWindow):
 
 
 class PaginaCalendar(QMainWindow):
-    def __init__(self, fereastra_inapoi=None):
+    def __init__(self, fereastra_inapoi=None, current_user_email=None):
         super().__init__()
         self.fereastra_inapoi = fereastra_inapoi
+        self.current_user_email = current_user_email
         self.setWindowTitle('Fitlog - Calendar')
         self.resize(380, 720)
         self.setFixedHeight(720)
         self.setFixedWidth(380)
+
+        azi = QDate.currentDate()
+        self.current_year = azi.year()
+        self.current_month = azi.month()
+        self.selected_date = azi
+        self.workout_dates = self.incarca_antrenamente()
 
         widgetprincipal = QWidget()
         widgetprincipal.setObjectName('widgetprincipal')
@@ -572,10 +743,11 @@ class PaginaCalendar(QMainWindow):
             f"border-image:url({BG_PATH});\n"
             f"}}"
         )
-        widgetprincipal.setContentsMargins(40, 5, 40, 70)
+        widgetprincipal.setContentsMargins(35, 40, 25, 45)
         layout = QVBoxLayout(widgetprincipal)
-        header_layout = QHBoxLayout()
+        layout.setSpacing(14)
 
+        header_layout = QHBoxLayout()
         btn_back = QPushButton("←")
         btn_back.setFixedSize(40, 40)
         btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -592,12 +764,304 @@ class PaginaCalendar(QMainWindow):
             "}"
         )
         btn_back.clicked.connect(self.go_back)
+
+        titlu = QLabel("Calendar")
+        titlu.setStyleSheet(
+            "color: white; font-size: 26px; font-weight: bold; font-family: Segoe UI;"
+        )
+
         header_layout.addWidget(btn_back)
         header_layout.addStretch()
-
+        header_layout.addWidget(titlu)
+        header_layout.addStretch()
+        header_layout.addSpacing(40)
         layout.addLayout(header_layout)
+
+        calendar_card = QWidget()
+        calendar_card.setObjectName("calendar_card")
+        calendar_card.setStyleSheet(
+            "#calendar_card {"
+            "background-color: #EDEDED;"
+            "border-radius: 18px;"
+            "}"
+        )
+        layout_cal = QVBoxLayout(calendar_card)
+        layout_cal.setContentsMargins(12, 14, 12, 16)
+        layout_cal.setSpacing(10)
+
+        header_cal = QHBoxLayout()
+        btn_prev_month = QPushButton("←")
+        btn_prev_month.setFixedSize(32, 28)
+        btn_prev_month.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_prev_month.setStyleSheet(
+            "QPushButton { color: #555555; font-size: 18px; font-weight: bold; background: transparent; border: none; }"
+            "QPushButton:hover { color: black; }"
+        )
+        btn_prev_month.clicked.connect(self.luna_anterioara)
+
+        self.lbl_luna = QLabel("")
+        self.lbl_luna.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_luna.setStyleSheet(
+            "color: #444444; font-size: 18px; font-weight: bold; font-family: Segoe UI;"
+        )
+
+        btn_next_month = QPushButton("→")
+        btn_next_month.setFixedSize(32, 28)
+        btn_next_month.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_next_month.setStyleSheet(
+            "QPushButton { color: #555555; font-size: 18px; font-weight: bold; background: transparent; border: none; }"
+            "QPushButton:hover { color: black; }"
+        )
+        btn_next_month.clicked.connect(self.luna_urmatoare)
+
+        header_cal.addStretch()
+        header_cal.addWidget(btn_prev_month)
+        header_cal.addSpacing(12)
+        header_cal.addWidget(self.lbl_luna)
+        header_cal.addSpacing(12)
+        header_cal.addWidget(btn_next_month)
+        header_cal.addStretch()
+        layout_cal.addLayout(header_cal)
+
+        grid_zile = QGridLayout()
+        grid_zile.setHorizontalSpacing(4)
+        grid_zile.setVerticalSpacing(6)
+
+        nume_zile = ["Mon", "Tues", "Wed", "Thr", "Fri", "Sat", "Sun"]
+        for col in range(7):
+            lbl_zi = QLabel(nume_zile[col])
+            lbl_zi.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            lbl_zi.setStyleSheet(
+                "color: #555555; font-size: 11px; font-weight: bold; font-family: Segoe UI;"
+            )
+            grid_zile.addWidget(lbl_zi, 0, col, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        self.celule_zile = []
+        for row in range(6):
+            for col in range(7):
+                celula = QWidget()
+                celula.setFixedSize(40, 44)
+                celula_layout = QVBoxLayout(celula)
+                celula_layout.setContentsMargins(0, 0, 0, 0)
+                celula_layout.setSpacing(2)
+
+                btn_zi = QPushButton("")
+                btn_zi.setFixedSize(34, 32)
+                btn_zi.setCursor(Qt.CursorShape.PointingHandCursor)
+                btn_zi.clicked.connect(self.selecteaza_zi)
+
+                bulina = QLabel()
+                bulina.setFixedSize(6, 6)
+                bulina.setStyleSheet(
+                    "background-color: #FF5CA8;"
+                    "border-radius: 3px;"
+                )
+                bulina.hide()
+
+                celula_layout.addWidget(btn_zi, alignment=Qt.AlignmentFlag.AlignHCenter)
+                celula_layout.addWidget(bulina, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+                grid_zile.addWidget(celula, row + 1, col, alignment=Qt.AlignmentFlag.AlignCenter)
+                self.celule_zile.append({
+                    "widget": celula,
+                    "btn": btn_zi,
+                    "bulina": bulina,
+                    "data": None
+                })
+
+        layout_cal.addLayout(grid_zile)
+        layout.addWidget(calendar_card)
+
+        action_card = QWidget()
+        action_card.setObjectName("action_card")
+        action_card.setStyleSheet(
+            "#action_card {"
+            "background-color: #EDEDED;"
+            "border-radius: 18px;"
+            "}"
+        )
+        layout_act = QVBoxLayout(action_card)
+        layout_act.setContentsMargins(16, 14, 16, 16)
+        layout_act.setSpacing(10)
+
+        self.lbl_data_selectata = QLabel("")
+        self.lbl_data_selectata.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_data_selectata.setStyleSheet(
+            "color: #333333; font-size: 16px; font-weight: bold; font-family: Segoe UI;"
+        )
+
+        self.btn_marcheaza_antrenament = QPushButton("Mark workout done")
+        self.btn_marcheaza_antrenament.setFixedHeight(42)
+        self.btn_marcheaza_antrenament.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_marcheaza_antrenament.clicked.connect(self.comuta_antrenament)
+
+        shadow = QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(0)
+        shadow.setOffset(0, 4)
+        shadow.setColor(QColor(85, 85, 85))
+        self.btn_marcheaza_antrenament.setGraphicsEffect(shadow)
+
+        layout_act.addWidget(self.lbl_data_selectata)
+        layout_act.addWidget(self.btn_marcheaza_antrenament)
+        layout.addWidget(action_card)
+
         layout.addStretch()
         self.setCentralWidget(widgetprincipal)
+        self.actualizeaza_calendar()
+
+    def incarca_antrenamente(self):
+        conn = sqlite3.connect("fitlog.db")
+        cursor = conn.cursor()
+        cursor.execute("SELECT workout_date FROM workouts WHERE done = 1")
+        rows = cursor.fetchall()
+        conn.close()
+        return {r[0] for r in rows}
+
+    def salveaza_antrenament(self, data_str, activ):
+        salveaza_antrenament_detaliat(data_str, workout_type="Workout", activ=activ)
+
+    def actualizeaza_calendar(self):
+        azi = QDate.currentDate()
+        prima_zi_luna = QDate(self.current_year, self.current_month, 1)
+        self.lbl_luna.setText(prima_zi_luna.toString("MMMM yyyy"))
+
+        offset_start = prima_zi_luna.dayOfWeek() - 1
+        zile_in_luna = prima_zi_luna.daysInMonth()
+
+        for idx, celula_info in enumerate(self.celule_zile):
+            btn = celula_info["btn"]
+            bulina = celula_info["bulina"]
+            zi_numar = idx - offset_start + 1
+
+            if 1 <= zi_numar <= zile_in_luna:
+                data_curenta = QDate(self.current_year, self.current_month, zi_numar)
+                celula_info["data"] = data_curenta
+                btn.setText(f"{zi_numar:02d}")
+                btn.setEnabled(True)
+
+                data_iso = data_curenta.toString(Qt.DateFormat.ISODate)
+                are_antrenament = data_iso in self.workout_dates
+                bulina.setVisible(are_antrenament)
+
+                if data_curenta == self.selected_date:
+                    btn.setStyleSheet(
+                        "QPushButton {"
+                        "background-color: #F26B6B;"
+                        "color: white;"
+                        "border: none;"
+                        "border-radius: 8px;"
+                        "font-size: 14px;"
+                        "font-weight: bold;"
+                        "font-family: Segoe UI;"
+                        "}"
+                    )
+                elif data_curenta == azi:
+                    btn.setStyleSheet(
+                        "QPushButton {"
+                        "background-color: transparent;"
+                        "color: #F26B6B;"
+                        "border: 1px solid #F26B6B;"
+                        "border-radius: 8px;"
+                        "font-size: 14px;"
+                        "font-weight: bold;"
+                        "font-family: Segoe UI;"
+                        "}"
+                    )
+                else:
+                    btn.setStyleSheet(
+                        "QPushButton {"
+                        "background-color: transparent;"
+                        "color: #666666;"
+                        "border: none;"
+                        "border-radius: 8px;"
+                        "font-size: 14px;"
+                        "font-weight: bold;"
+                        "font-family: Segoe UI;"
+                        "}"
+                        "QPushButton:hover {"
+                        "background-color: #DFDFDF;"
+                        "}"
+                    )
+            else:
+                celula_info["data"] = None
+                btn.setText("")
+                btn.setEnabled(False)
+                btn.setStyleSheet("background: transparent; border: none;")
+                bulina.hide()
+
+        self.actualizeaza_panou_actiune()
+
+    def actualizeaza_panou_actiune(self):
+        data_iso = self.selected_date.toString(Qt.DateFormat.ISODate)
+        este_marcat = data_iso in self.workout_dates
+        self.lbl_data_selectata.setText(self.selected_date.toString("dddd, dd MMM yyyy"))
+
+        if este_marcat:
+            self.btn_marcheaza_antrenament.setText("Workout done ✓")
+            self.btn_marcheaza_antrenament.setStyleSheet(
+                "QPushButton {"
+                "color: white;"
+                "background-color: #FF5CA8;"
+                "border: none;"
+                "border-radius: 20px;"
+                "font-size: 15px;"
+                "font-family: Segoe UI;"
+                "font-weight: bold;"
+                "}"
+                "QPushButton:hover {"
+                "background-color: #E04890;"
+                "}"
+            )
+        else:
+            self.btn_marcheaza_antrenament.setText("Mark workout done")
+            self.btn_marcheaza_antrenament.setStyleSheet(
+                "QPushButton {"
+                "color: white;"
+                "background-color: black;"
+                "border: none;"
+                "border-radius: 20px;"
+                "font-size: 15px;"
+                "font-family: Segoe UI;"
+                "font-weight: bold;"
+                "}"
+                "QPushButton:hover {"
+                "background-color: #2B2B2B;"
+                "}"
+            )
+
+    def selecteaza_zi(self):
+        buton_apasat = self.sender()
+        for celula_info in self.celule_zile:
+            if celula_info["btn"] is buton_apasat and celula_info["data"] is not None:
+                self.selected_date = celula_info["data"]
+                self.actualizeaza_calendar()
+                break
+
+    def comuta_antrenament(self):
+        data_iso = self.selected_date.toString(Qt.DateFormat.ISODate)
+        if data_iso in self.workout_dates:
+            self.workout_dates.remove(data_iso)
+            self.salveaza_antrenament(data_iso, False)
+        else:
+            self.workout_dates.add(data_iso)
+            self.salveaza_antrenament(data_iso, True)
+        self.actualizeaza_calendar()
+
+    def luna_anterioara(self):
+        if self.current_month == 1:
+            self.current_month = 12
+            self.current_year -= 1
+        else:
+            self.current_month -= 1
+        self.actualizeaza_calendar()
+
+    def luna_urmatoare(self):
+        if self.current_month == 12:
+            self.current_month = 1
+            self.current_year += 1
+        else:
+            self.current_month += 1
+        self.actualizeaza_calendar()
 
     def go_back(self):
         if self.fereastra_inapoi:
@@ -606,10 +1070,11 @@ class PaginaCalendar(QMainWindow):
 
 
 class PaginaProgres(QMainWindow):
-    def __init__(self, fereastra_inapoi=None):
+    def __init__(self, fereastra_inapoi=None, current_user_email=None):
         super().__init__()
         self.fereastra_inapoi = fereastra_inapoi
-        self.setWindowTitle('Fitlog - Progres')
+        self.current_user_email = current_user_email
+        self.setWindowTitle('Fitlog - Progress')
         self.resize(380, 720)
         self.setFixedHeight(720)
         self.setFixedWidth(380)
@@ -621,10 +1086,12 @@ class PaginaProgres(QMainWindow):
             f"border-image:url({BG_PATH});\n"
             f"}}"
         )
-        widgetprincipal.setContentsMargins(40, 5, 40, 70)
-        layout = QVBoxLayout(widgetprincipal)
-        header_layout = QHBoxLayout()
+        widgetprincipal.setContentsMargins(35, 25, 35, 35)
 
+        layout = QVBoxLayout(widgetprincipal)
+        layout.setSpacing(12)
+
+        header_layout = QHBoxLayout()
         btn_back = QPushButton("←")
         btn_back.setFixedSize(40, 40)
         btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -641,12 +1108,230 @@ class PaginaProgres(QMainWindow):
             "}"
         )
         btn_back.clicked.connect(self.go_back)
+
+        titlu = QLabel("Progress")
+        titlu.setStyleSheet(
+            "color: white; font-size: 26px; font-weight: bold; font-family: Segoe UI;"
+        )
+
         header_layout.addWidget(btn_back)
         header_layout.addStretch()
-
+        header_layout.addWidget(titlu)
+        header_layout.addStretch()
+        header_layout.addSpacing(40)
         layout.addLayout(header_layout)
-        layout.addStretch()
+
+        summary_card = QWidget()
+        summary_card.setObjectName("summary_card")
+        summary_card.setStyleSheet(
+            "#summary_card {"
+            "background-color: #EDEDED;"
+            "border-radius: 16px;"
+            "}"
+        )
+        summary_layout = QHBoxLayout(summary_card)
+        summary_layout.setContentsMargins(14, 12, 14, 12)
+        summary_layout.setSpacing(10)
+
+        self.lbl_total_antrenamente = QLabel("0 workouts")
+        self.lbl_total_antrenamente.setStyleSheet(
+            "color: #222222; font-size: 16px; font-weight: bold; font-family: Segoe UI;"
+        )
+
+        self.lbl_total_saptamani = QLabel("0 weeks")
+        self.lbl_total_saptamani.setStyleSheet(
+            "color: #FF5CA8; font-size: 15px; font-weight: bold; font-family: Segoe UI;"
+        )
+
+        summary_layout.addWidget(self.lbl_total_antrenamente)
+        summary_layout.addStretch()
+        summary_layout.addWidget(self.lbl_total_saptamani)
+        layout.addWidget(summary_card)
+
+        self.list_container = QWidget()
+        self.list_container.setStyleSheet("background: transparent;")
+        self.list_layout = QVBoxLayout(self.list_container)
+        self.list_layout.setContentsMargins(0, 0, 0, 0)
+        self.list_layout.setSpacing(12)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(self.list_container)
+        scroll.setStyleSheet("""
+            QScrollArea {
+                border: none;
+                background: transparent;
+            }
+            QScrollBar:vertical {
+                border: none;
+                background: rgba(255, 255, 255, 0.15);
+                width: 4px;
+                margin: 0px;
+                border-radius: 2px;
+            }
+            QScrollBar::handle:vertical {
+                background: rgba(255, 255, 255, 0.65);
+                min-height: 30px;
+                border-radius: 2px;
+            }
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+                height: 0px;
+            }
+        """)
+        layout.addWidget(scroll)
         self.setCentralWidget(widgetprincipal)
+
+        self.incarca_progres()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.incarca_progres()
+
+    def incarca_progres(self):
+        while self.list_layout.count():
+            item = self.list_layout.takeAt(0)
+            w = item.widget()
+            if w is not None:
+                w.deleteLater()
+
+        conn = sqlite3.connect("fitlog.db")
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT workout_date, COALESCE(workout_type, 'Workout') FROM workouts WHERE done = 1 ORDER BY workout_date DESC"
+        )
+        rows = cursor.fetchall()
+        conn.close()
+
+        saptamani = {}
+        valide = 0
+
+        for data_str, tip_antrenament in rows:
+            qdate = QDate.fromString(data_str, Qt.DateFormat.ISODate)
+            if not qdate.isValid():
+                continue
+            valide += 1
+            luni = qdate.addDays(-(qdate.dayOfWeek() - 1))
+            cheie_sapt = luni.toString(Qt.DateFormat.ISODate)
+            duminica = luni.addDays(6)
+
+            if cheie_sapt not in saptamani:
+                saptamani[cheie_sapt] = {
+                    "luni": luni,
+                    "titlu": f"{luni.toString('dd MMM')} - {duminica.toString('dd MMM yyyy')}",
+                    "zile": []
+                }
+
+            saptamani[cheie_sapt]["zile"].append({
+                "qdate": qdate,
+                "zi_text": qdate.toString("dddd, dd MMM"),
+                "activitate": tip_antrenament or "Workout"
+            })
+
+        self.lbl_total_antrenamente.setText(
+            f"{valide} {'workout' if valide == 1 else 'workouts'}"
+        )
+        self.lbl_total_saptamani.setText(
+            f"{len(saptamani)} {'week' if len(saptamani) == 1 else 'weeks'}"
+        )
+
+        if not saptamani:
+            empty_card = QWidget()
+            empty_card.setObjectName("empty_card")
+            empty_card.setStyleSheet(
+                "#empty_card {"
+                "background-color: white;"
+                "border: 1px solid black;"
+                "border-radius: 14px;"
+                "}"
+            )
+            empty_layout = QVBoxLayout(empty_card)
+            empty_layout.setContentsMargins(16, 20, 16, 20)
+            lbl_empty = QLabel("No workouts marked yet.\nMark a day in Calendar to see your weekly progress here.")
+            lbl_empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            lbl_empty.setWordWrap(True)
+            lbl_empty.setStyleSheet(
+                "color: #444444; font-size: 14px; font-weight: bold; font-family: Segoe UI;"
+            )
+            empty_layout.addWidget(lbl_empty)
+            self.list_layout.addWidget(empty_card)
+            self.list_layout.addStretch()
+            return
+
+        saptamani_ordonate = sorted(
+            saptamani.values(),
+            key=lambda s: s["luni"].toString(Qt.DateFormat.ISODate),
+            reverse=True
+        )
+
+        for sapt in saptamani_ordonate:
+            week_card = QWidget()
+            week_card.setObjectName("week_card")
+            week_card.setStyleSheet(
+                "#week_card {"
+                "background-color: white;"
+                "border: 1px solid black;"
+                "border-radius: 14px;"
+                "}"
+            )
+            week_layout = QVBoxLayout(week_card)
+            week_layout.setContentsMargins(14, 12, 14, 14)
+            week_layout.setSpacing(8)
+
+            header_week = QHBoxLayout()
+            lbl_week = QLabel(sapt["titlu"])
+            lbl_week.setStyleSheet(
+                "color: black; font-size: 15px; font-weight: bold; font-family: Segoe UI;"
+            )
+            count_zile = len(sapt["zile"])
+            lbl_count = QLabel(f"{count_zile} {'day' if count_zile == 1 else 'days'}")
+            lbl_count.setStyleSheet(
+                "color: #FF5CA8; font-size: 13px; font-weight: bold; font-family: Segoe UI;"
+            )
+            header_week.addWidget(lbl_week)
+            header_week.addStretch()
+            header_week.addWidget(lbl_count)
+            week_layout.addLayout(header_week)
+
+            zile_ordonate = sorted(
+                sapt["zile"],
+                key=lambda z: z["qdate"].toString(Qt.DateFormat.ISODate),
+                reverse=True
+            )
+
+            for zi_item in zile_ordonate:
+                row_widget = QWidget()
+                row_widget.setStyleSheet(
+                    "background-color: #F6F6F6;"
+                    "border-radius: 10px;"
+                )
+                row_layout = QHBoxLayout(row_widget)
+                row_layout.setContentsMargins(10, 8, 10, 8)
+                row_layout.setSpacing(8)
+
+                lbl_zi = QLabel(f"✓ {zi_item['zi_text']}")
+                lbl_zi.setStyleSheet(
+                    "color: #222222; font-size: 13px; font-weight: bold; font-family: Segoe UI;"
+                )
+
+                lbl_tip = QLabel(zi_item["activitate"])
+                lbl_tip.setStyleSheet(
+                    "color: white;"
+                    "background-color: black;"
+                    "border-radius: 8px;"
+                    "padding: 3px 8px;"
+                    "font-size: 12px;"
+                    "font-weight: bold;"
+                    "font-family: Segoe UI;"
+                )
+
+                row_layout.addWidget(lbl_zi)
+                row_layout.addStretch()
+                row_layout.addWidget(lbl_tip)
+                week_layout.addWidget(row_widget)
+
+            self.list_layout.addWidget(week_card)
+
+        self.list_layout.addStretch()
 
     def go_back(self):
         if self.fereastra_inapoi:
@@ -655,10 +1340,11 @@ class PaginaProgres(QMainWindow):
 
 
 class PaginaPoliticaAjutor(QMainWindow):
-    def __init__(self, fereastra_inapoi=None):
+    def __init__(self, fereastra_inapoi=None, current_user_email=None):
         super().__init__()
         self.fereastra_inapoi = fereastra_inapoi
-        self.setWindowTitle('Fitlog - Politica / Ajutor')
+        self.current_user_email = current_user_email
+        self.setWindowTitle('Fitlog - Help')
         self.resize(380, 720)
         self.setFixedHeight(720)
         self.setFixedWidth(380)
@@ -694,8 +1380,140 @@ class PaginaPoliticaAjutor(QMainWindow):
         header_layout.addStretch()
 
         layout.addLayout(header_layout)
+        layout.addSpacing(35)
+
+        card = QWidget()
+        card.setObjectName('card')
+        card.setStyleSheet(
+            "#card{"
+            "background-color: white;"
+            "border: 1px solid black;"
+            "border-radius: 10px;"
+            "}"
+        )
+        layoutcard = QVBoxLayout(card)
+        layoutcard.setContentsMargins(18, 20, 18, 20)
+
+        titlu_help = QLabel("How can we help you?")
+        titlu_help.setStyleSheet(
+            "color: black;"
+            "font-size: 24px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+        )
+        titlu_help.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        titlu_help.setWordWrap(True)
+
+        lbl_email = QLabel("Email:")
+        lbl_email.setStyleSheet(
+            "color: black;"
+            "font-size: 20px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+        )
+
+        self.email_help_text = QLineEdit()
+        self.email_help_text.setPlaceholderText("Write your email")
+        if self.current_user_email:
+            self.email_help_text.setText(self.current_user_email)
+        self.email_help_text.setFixedHeight(40)
+        self.email_help_text.setStyleSheet(
+            "QLineEdit{"
+            "color: black;"
+            "background-color: white;"
+            "border: 1px solid black;"
+            "border-radius: 20px;"
+            "padding: 0 15px;"
+            "font-size: 15px;"
+            "font-family: Segoe UI;"
+            "font-weight: bold;"
+            "}"
+            "QLineEdit:focus{"
+            "border: 1px solid pink;"
+            "}"
+        )
+
+        lbl_problem = QLabel("Your problem:")
+        lbl_problem.setStyleSheet(
+            "color: black;"
+            "font-size: 20px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+        )
+
+        self.problem_help_text = QTextEdit()
+        self.problem_help_text.setPlaceholderText("Write your problem")
+        self.problem_help_text.setFixedHeight(130)
+        self.problem_help_text.setStyleSheet(
+            "QTextEdit{"
+            "color: black;"
+            "background-color: white;"
+            "border: 1px solid black;"
+            "border-radius: 15px;"
+            "padding: 10px 14px;"
+            "font-size: 15px;"
+            "font-family: Segoe UI;"
+            "font-weight: bold;"
+            "}"
+            "QTextEdit:focus{"
+            "border: 1px solid pink;"
+            "}"
+        )
+
+        btn_send = QPushButton("Send")
+        btn_send.setFixedHeight(40)
+        btn_send.setFixedWidth(150)
+        btn_send.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_send.setStyleSheet(
+            "QPushButton{"
+            "color: white;"
+            "background-color: black;"
+            "border: none;"
+            "border-radius: 20px;"
+            "font-size: 18px;"
+            "font-family: Segoe UI;"
+            "font-weight: bold;"
+            "}"
+            "QPushButton:hover{"
+            "background-color: #2B2B2B;"
+            "}"
+        )
+        shadow = QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(0)
+        shadow.setOffset(0, 5)
+        shadow.setColor(QColor(85, 85, 85))
+        btn_send.setGraphicsEffect(shadow)
+        btn_send.clicked.connect(self.trimite_ajutor)
+
+        layoutcard.addWidget(titlu_help)
+        layoutcard.addSpacing(18)
+        layoutcard.addWidget(lbl_email)
+        layoutcard.addWidget(self.email_help_text)
+        layoutcard.addSpacing(15)
+        layoutcard.addWidget(lbl_problem)
+        layoutcard.addWidget(self.problem_help_text)
+        layoutcard.addSpacing(20)
+        layoutcard.addWidget(btn_send, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        layout.addWidget(card)
         layout.addStretch()
         self.setCentralWidget(widgetprincipal)
+
+    def trimite_ajutor(self):
+        email_curat = self.email_help_text.text().strip()
+        problema_curata = self.problem_help_text.toPlainText().strip()
+
+        if email_curat == "" or problema_curata == "":
+            QMessageBox.warning(self, "Error", "Please fill in both your email and your problem!")
+            return
+
+        if not is_valid_email(email_curat):
+            QMessageBox.warning(self, "Error", "Please enter a valid email address!")
+            return
+
+        QMessageBox.information(self, "Sent", "Your message has been sent!")
+        self.email_help_text.clear()
+        self.problem_help_text.clear()
 
     def go_back(self):
         if self.fereastra_inapoi:
@@ -704,10 +1522,14 @@ class PaginaPoliticaAjutor(QMainWindow):
 
 
 class PaginaCont(QMainWindow):
-    def __init__(self, fereastra_inapoi=None):
+    def __init__(self, fereastra_inapoi=None, current_user_email=None):
         super().__init__()
         self.fereastra_inapoi = fereastra_inapoi
-        self.setWindowTitle('Fitlog - Cont')
+        self.current_user_email = current_user_email
+        self.selected_avatar_path = None
+        self.user_id = None
+
+        self.setWindowTitle('Fitlog - Account')
         self.resize(380, 720)
         self.setFixedHeight(720)
         self.setFixedWidth(380)
@@ -719,10 +1541,12 @@ class PaginaCont(QMainWindow):
             f"border-image:url({BG_PATH});\n"
             f"}}"
         )
-        widgetprincipal.setContentsMargins(40, 5, 40, 70)
-        layout = QVBoxLayout(widgetprincipal)
-        header_layout = QHBoxLayout()
+        widgetprincipal.setContentsMargins(35, 10, 35, 35)
 
+        layout = QVBoxLayout(widgetprincipal)
+        layout.setSpacing(10)
+
+        header_layout = QHBoxLayout()
         btn_back = QPushButton("←")
         btn_back.setFixedSize(40, 40)
         btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -739,12 +1563,348 @@ class PaginaCont(QMainWindow):
             "}"
         )
         btn_back.clicked.connect(self.go_back)
+
+        titlu = QLabel("Account")
+        titlu.setStyleSheet(
+            "color: white; font-size: 26px; font-weight: bold; font-family: Segoe UI;"
+        )
+
         header_layout.addWidget(btn_back)
         header_layout.addStretch()
-
+        header_layout.addWidget(titlu)
+        header_layout.addStretch()
+        header_layout.addSpacing(40)
         layout.addLayout(header_layout)
-        layout.addStretch()
+
+        card = QWidget()
+        card.setObjectName("card")
+        card.setStyleSheet(
+            "#card {"
+            "background-color: white;"
+            "border: 1px solid black;"
+            "border-radius: 14px;"
+            "}"
+        )
+        layoutcard = QVBoxLayout(card)
+        layoutcard.setContentsMargins(16, 16, 16, 18)
+        layoutcard.setSpacing(10)
+
+        avatar_row = QHBoxLayout()
+        avatar_row.setSpacing(14)
+
+        self.lbl_avatar = QLabel()
+        self.lbl_avatar.setFixedSize(84, 84)
+        self.lbl_avatar.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        avatar_row.addWidget(self.lbl_avatar)
+
+        avatar_actions = QVBoxLayout()
+        avatar_actions.setSpacing(6)
+
+        self.lbl_nume_header = QLabel("User")
+        self.lbl_nume_header.setStyleSheet(
+            "color: black; font-size: 20px; font-weight: bold; font-family: Segoe UI;"
+        )
+        self.lbl_nume_header.setWordWrap(True)
+
+        self.lbl_email_header = QLabel("")
+        self.lbl_email_header.setStyleSheet(
+            "color: #555555; font-size: 13px; font-weight: bold; font-family: Segoe UI;"
+        )
+        self.lbl_email_header.setWordWrap(True)
+
+        btn_photo = QPushButton("Choose Photo")
+        btn_photo.setFixedHeight(32)
+        btn_photo.setFixedWidth(130)
+        btn_photo.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_photo.setStyleSheet(
+            "QPushButton {"
+            "color: white;"
+            "background-color: black;"
+            "border: none;"
+            "border-radius: 16px;"
+            "font-size: 13px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+            "}"
+            "QPushButton:hover {"
+            "background-color: #2B2B2B;"
+            "}"
+        )
+        btn_photo.clicked.connect(self.alege_poza)
+
+        avatar_actions.addWidget(self.lbl_nume_header)
+        avatar_actions.addWidget(self.lbl_email_header)
+        avatar_actions.addWidget(btn_photo)
+        avatar_row.addLayout(avatar_actions)
+        layoutcard.addLayout(avatar_row)
+
+        lbl_bio = QLabel("Description:")
+        lbl_bio.setStyleSheet(
+            "color: black; font-size: 17px; font-weight: bold; font-family: Segoe UI;"
+        )
+        layoutcard.addWidget(lbl_bio)
+
+        self.bio_text = QTextEdit()
+        self.bio_text.setPlaceholderText("Write something about yourself...")
+        self.bio_text.setFixedHeight(75)
+        self.bio_text.setStyleSheet(
+            "QTextEdit {"
+            "color: black;"
+            "background-color: white;"
+            "border: 1px solid black;"
+            "border-radius: 12px;"
+            "padding: 8px 12px;"
+            "font-size: 14px;"
+            "font-family: Segoe UI;"
+            "font-weight: bold;"
+            "}"
+            "QTextEdit:focus {"
+            "border: 1px solid pink;"
+            "}"
+        )
+        layoutcard.addWidget(self.bio_text)
+
+        lbl_info = QLabel("Sign-in Details:")
+        lbl_info.setStyleSheet(
+            "color: black; font-size: 17px; font-weight: bold; font-family: Segoe UI;"
+        )
+        layoutcard.addWidget(lbl_info)
+
+        info_box = QWidget()
+        info_box.setObjectName("info_box")
+        info_box.setStyleSheet(
+            "#info_box {"
+            "background-color: #F6F6F6;"
+            "border: 1px solid #D5D5D5;"
+            "border-radius: 12px;"
+            "}"
+        )
+        info_layout = QGridLayout(info_box)
+        info_layout.setContentsMargins(12, 10, 12, 10)
+        info_layout.setVerticalSpacing(8)
+        info_layout.setHorizontalSpacing(10)
+
+        self.val_fullname = QLabel("-")
+        self.val_age = QLabel("-")
+        self.val_email = QLabel("-")
+        self.val_height = QLabel("-")
+        self.val_weight = QLabel("-")
+        self.val_goal = QLabel("-")
+        self.val_athlete = QLabel("-")
+
+        campuri = [
+            ("Full Name:", self.val_fullname),
+            ("Age:", self.val_age),
+            ("Email:", self.val_email),
+            ("Height:", self.val_height),
+            ("Weight:", self.val_weight),
+            ("Goal:", self.val_goal),
+            ("Athlete:", self.val_athlete),
+        ]
+
+        stil_cheie = "color: #444444; font-size: 14px; font-weight: bold; font-family: Segoe UI;"
+        stil_valoare = "color: black; font-size: 14px; font-weight: bold; font-family: Segoe UI;"
+
+        for idx, (eticheta, widget_val) in enumerate(campuri):
+            lbl_cheie = QLabel(eticheta)
+            lbl_cheie.setStyleSheet(stil_cheie)
+            widget_val.setStyleSheet(stil_valoare)
+            widget_val.setWordWrap(True)
+            info_layout.addWidget(lbl_cheie, idx, 0, alignment=Qt.AlignmentFlag.AlignTop)
+            info_layout.addWidget(widget_val, idx, 1, alignment=Qt.AlignmentFlag.AlignTop)
+
+        layoutcard.addWidget(info_box)
+
+        btn_save = QPushButton("Save Profile")
+        btn_save.setFixedHeight(40)
+        btn_save.setFixedWidth(165)
+        btn_save.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_save.setStyleSheet(
+            "QPushButton {"
+            "color: white;"
+            "background-color: black;"
+            "border: none;"
+            "border-radius: 20px;"
+            "font-size: 16px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+            "}"
+            "QPushButton:hover {"
+            "background-color: #2B2B2B;"
+            "}"
+        )
+        shadow = QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(0)
+        shadow.setOffset(0, 5)
+        shadow.setColor(QColor(85, 85, 85))
+        btn_save.setGraphicsEffect(shadow)
+        btn_save.clicked.connect(self.salveaza_profil)
+
+        layoutcard.addSpacing(6)
+        layoutcard.addWidget(btn_save, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(card)
+        scroll.setStyleSheet("""
+            QScrollArea {
+                border: none;
+                background: transparent;
+            }
+            QScrollBar:vertical {
+                border: none;
+                background: rgba(0, 0, 0, 0.05);
+                width: 4px;
+                margin: 0px;
+                border-radius: 2px;
+            }
+            QScrollBar::handle:vertical {
+                background: rgba(0, 0, 0, 0.35);
+                min-height: 30px;
+                border-radius: 2px;
+            }
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+                height: 0px;
+            }
+        """)
+        layout.addWidget(scroll)
         self.setCentralWidget(widgetprincipal)
+
+        self.incarca_date_utilizator()
+
+    def incarca_date_utilizator(self):
+        conn = sqlite3.connect("fitlog.db")
+        cursor = conn.cursor()
+
+        if self.current_user_email:
+            cursor.execute('''
+                SELECT id, fullname, age, email, height, weight, goal, is_athlete, avatar_path, bio
+                FROM users WHERE email = ?
+            ''', (self.current_user_email,))
+        else:
+            cursor.execute('''
+                SELECT id, fullname, age, email, height, weight, goal, is_athlete, avatar_path, bio
+                FROM users ORDER BY id DESC LIMIT 1
+            ''')
+
+        row = cursor.fetchone()
+        conn.close()
+
+        if row:
+            (
+                self.user_id,
+                fullname,
+                age,
+                email,
+                height,
+                weight,
+                goal,
+                is_athlete,
+                avatar_path,
+                bio,
+            ) = row
+            self.current_user_email = email
+            self.selected_avatar_path = avatar_path
+
+            self.lbl_nume_header.setText(fullname or "User")
+            self.lbl_email_header.setText(email or "")
+            self.bio_text.setPlainText(bio or "")
+
+            self.val_fullname.setText(fullname or "-")
+            self.val_age.setText(f"{age} years" if age is not None else "-")
+            self.val_email.setText(email or "-")
+            self.val_height.setText(f"{height} cm" if height is not None else "-")
+            self.val_weight.setText(f"{weight} kg" if weight is not None else "-")
+            self.val_goal.setText(goal or "-")
+            self.val_athlete.setText(is_athlete or "-")
+        else:
+            self.lbl_nume_header.setText("No account found")
+            self.lbl_email_header.setText("Sign in or log in first")
+
+        self.afiseaza_avatar(self.selected_avatar_path)
+
+    def afiseaza_avatar(self, cale_poza):
+        dimensiune = 84
+        canvas = QPixmap(dimensiune, dimensiune)
+        canvas.fill(Qt.GlobalColor.transparent)
+
+        painter = QPainter(canvas)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        path = QPainterPath()
+        path.addEllipse(2, 2, dimensiune - 4, dimensiune - 4)
+        painter.setClipPath(path)
+
+        if cale_poza and os.path.exists(cale_poza):
+            sursa = QPixmap(cale_poza)
+            if not sursa.isNull():
+                scalata = sursa.scaled(
+                    dimensiune,
+                    dimensiune,
+                    Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                    Qt.TransformationMode.SmoothTransformation
+                )
+                x = (dimensiune - scalata.width()) // 2
+                y = (dimensiune - scalata.height()) // 2
+                painter.drawPixmap(x, y, scalata)
+        else:
+            painter.fillRect(0, 0, dimensiune, dimensiune, QColor("#E6E6E6"))
+            painter.setClipping(False)
+            painter.setPen(QColor("#333333"))
+            painter.setFont(QFont("Segoe UI Emoji", 28))
+            painter.drawText(canvas.rect(), Qt.AlignmentFlag.AlignCenter, "👤")
+
+        if cale_poza and os.path.exists(cale_poza):
+            painter.setClipping(False)
+
+        pen = QPen(QColor("black"))
+        pen.setWidth(2)
+        painter.setPen(pen)
+        painter.drawEllipse(2, 2, dimensiune - 4, dimensiune - 4)
+        painter.end()
+
+        self.lbl_avatar.setPixmap(canvas)
+
+    def alege_poza(self):
+        cale_fisier, _ = QFileDialog.getOpenFileName(
+            self,
+            "Choose profile photo",
+            BASE_DIR,
+            "Images (*.png *.jpg *.jpeg *.bmp *.webp)"
+        )
+        if not cale_fisier:
+            return
+
+        os.makedirs(AVATARS_DIR, exist_ok=True)
+        ext = os.path.splitext(cale_fisier)[1].lower() or ".png"
+        nume_unic = f"user_{self.user_id if self.user_id else 'default'}{ext}"
+        destinatie = os.path.join(AVATARS_DIR, nume_unic)
+
+        sursa = QPixmap(cale_fisier)
+        if sursa.isNull():
+            QMessageBox.warning(self, "Error", "Could not load selected image!")
+            return
+
+        sursa.save(destinatie)
+        self.selected_avatar_path = destinatie
+        self.afiseaza_avatar(self.selected_avatar_path)
+
+    def salveaza_profil(self):
+        if not self.user_id:
+            QMessageBox.warning(self, "Error", "No active user profile found to update!")
+            return
+
+        descriere = self.bio_text.toPlainText().strip()
+        conn = sqlite3.connect("fitlog.db")
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE users SET avatar_path = ?, bio = ? WHERE id = ?",
+            (self.selected_avatar_path, descriere, self.user_id)
+        )
+        conn.commit()
+        conn.close()
+
+        QMessageBox.information(self, "Saved", "Your profile photo and description have been saved!")
 
     def go_back(self):
         if self.fereastra_inapoi:
@@ -753,9 +1913,10 @@ class PaginaCont(QMainWindow):
 
 
 class paginadestart(QMainWindow):
-    def __init__(self, fereastra_alege=None):
+    def __init__(self, fereastra_alege=None, current_user_email=None):
         super().__init__()
         self.fereastra_alege = fereastra_alege
+        self.current_user_email = current_user_email
         self.setWindowTitle('Fitlog - Food/Sport')
         self.resize(380, 720)
         self.setFixedHeight(720)
@@ -775,7 +1936,6 @@ class paginadestart(QMainWindow):
         widgetprincipal.setContentsMargins(35, 40, 35, 60)
         layout = QVBoxLayout(widgetprincipal)
         layout.addSpacing(25)
-
 
         pixmap_meniu = QPixmap(18, 18)
         pixmap_meniu.fill(Qt.GlobalColor.transparent)
@@ -805,9 +1965,7 @@ class paginadestart(QMainWindow):
             "}"
         )
         self.btn_meniu.clicked.connect(self.deschide_meniu)
-        # --- SFÂRȘIT BUTON MENIU ---
 
-        # --- CADRAN CALENDAR SĂPTĂMÂNAL ---
         calendar_card = QWidget()
         calendar_card.setObjectName("calendar_card")
         calendar_card.setStyleSheet(
@@ -883,7 +2041,6 @@ class paginadestart(QMainWindow):
         layout.addWidget(calendar_card)
         layout.addSpacing(20)
 
-
         textwelcome = QLabel("Welcome to your fitness journal!")
         textwelcome.setStyleSheet("color: white; font-size: 35px; font-weight: bold; font-family: Segoe UI;")
         textwelcome.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -934,7 +2091,6 @@ class paginadestart(QMainWindow):
         layout.addStretch()
         Sport.clicked.connect(self.meniusport)
         Food.clicked.connect(self.meniumancare)
-
 
         self.overlay = QPushButton(widgetprincipal)
         self.overlay.setGeometry(0, 0, 380, 720)
@@ -1031,7 +2187,6 @@ class paginadestart(QMainWindow):
 
         sidebar_layout.addStretch()
         self.sidebar.hide()
-        # --- SFÂRȘIT BARĂ LATERALĂ ---
 
         self.btn_meniu.raise_()
         self.setCentralWidget(widgetprincipal)
@@ -1048,25 +2203,25 @@ class paginadestart(QMainWindow):
 
     def deschide_calendar(self):
         self.inchide_meniu()
-        self.fereastranoua = PaginaCalendar(fereastra_inapoi=self)
+        self.fereastranoua = PaginaCalendar(fereastra_inapoi=self, current_user_email=self.current_user_email)
         self.fereastranoua.show()
         self.hide()
 
     def deschide_progres(self):
         self.inchide_meniu()
-        self.fereastranoua = PaginaProgres(fereastra_inapoi=self)
+        self.fereastranoua = PaginaProgres(fereastra_inapoi=self, current_user_email=self.current_user_email)
         self.fereastranoua.show()
         self.hide()
 
     def deschide_politica(self):
         self.inchide_meniu()
-        self.fereastranoua = PaginaPoliticaAjutor(fereastra_inapoi=self)
+        self.fereastranoua = PaginaPoliticaAjutor(fereastra_inapoi=self, current_user_email=self.current_user_email)
         self.fereastranoua.show()
         self.hide()
 
     def deschide_cont(self):
         self.inchide_meniu()
-        self.fereastranoua = PaginaCont(fereastra_inapoi=self)
+        self.fereastranoua = PaginaCont(fereastra_inapoi=self, current_user_email=self.current_user_email)
         self.fereastranoua.show()
         self.hide()
 
@@ -1143,12 +2298,12 @@ class paginadestart(QMainWindow):
             self.actualizeaza_calendar()
 
     def meniusport(self):
-        self.fereastranoua = sport(fereastra_sport=self)
+        self.fereastranoua = sport(fereastra_sport=self, current_user_email=self.current_user_email)
         self.fereastranoua.show()
         self.hide()
 
     def meniumancare(self):
-        self.fereastranoua = food(fereastra_food=self)
+        self.fereastranoua = food(fereastra_food=self, current_user_email=self.current_user_email)
         self.fereastranoua.show()
         self.hide()
 
@@ -1422,16 +2577,18 @@ class inregistrare2(QMainWindow):
             QMessageBox.warning(self, "Error", "Please fill in all fields!")
             return
 
+        email_utilizator = self.user_data.get('email')
+
         try:
             conn = sqlite3.connect("fitlog.db")
             cursor = conn.cursor()
             cursor.execute('''
-                INSERT INTO users (fullname, age, email, password, height, weight, goal, is_athlete)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO users (fullname, age, email, password, height, weight, goal, is_athlete, avatar_path, bio)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', '')
             ''', (
                 self.user_data.get('fullname'),
                 int(self.user_data.get('age', 0)),
-                self.user_data.get('email'),
+                email_utilizator,
                 hash_password(self.user_data.get('password', '')),
                 int(self.Heighttext.text()),
                 int(self.Weighttext.text()),
@@ -1442,7 +2599,7 @@ class inregistrare2(QMainWindow):
             conn.close()
 
             QMessageBox.information(self, "Success", "Account created successfully!")
-            self.fereastranoua = paginadestart(fereastra_alege=self)
+            self.fereastranoua = paginadestart(fereastra_alege=self, current_user_email=email_utilizator)
             self.fereastranoua.show()
             self.hide()
         except sqlite3.IntegrityError:
@@ -2323,7 +3480,7 @@ class logare(QMainWindow):
             "font-family: Segoe UI;"
             "font-weight: bold;"
             "}"
-            "QLineEdit::focus{"
+            "QLineEdit:focus{"
             "border : 1px solid pink;"
             "}"
         )
@@ -2412,7 +3569,7 @@ class logare(QMainWindow):
         conn.close()
 
         if user:
-            self.fereastra_start = paginadestart(fereastra_alege=self)
+            self.fereastra_start = paginadestart(fereastra_alege=self, current_user_email=email_curat)
             self.fereastra_start.show()
             self.hide()
         else:
@@ -2520,7 +3677,11 @@ if __name__ == "__main__":
     init_db()
     app = QApplication(sys.argv)
     app_principal = primaclasa()
-    app_principal.show()
+
+    def arata_aplicatia():
+        app_principal.show()
+
+    splash = SplashScreen(on_finished=arata_aplicatia)
+    splash.show()
 
     sys.exit(app.exec())
-
