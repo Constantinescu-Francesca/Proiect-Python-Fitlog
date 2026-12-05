@@ -94,6 +94,33 @@ def is_valid_email(email):
     return re.match(pattern, email) is not None
 
 
+def creeaza_buton_meniu_roz(text: str) -> QPushButton:
+    btn = QPushButton(text)
+    btn.setFixedHeight(50)
+    btn.setFixedWidth(200)
+    btn.setCursor(Qt.CursorShape.PointingHandCursor)
+    btn.setStyleSheet(
+        "QPushButton{"
+        "background-color: white;"
+        "border: none;"
+        "border-radius: 25px;"
+        "font-size: 25px;"
+        "font-family: Segoe UI;"
+        "font-weight: bold;"
+        "}"
+        "QPushButton:hover{"
+        "color: white;"
+        "background-color: black;"
+        "}"
+    )
+    shadow = QGraphicsDropShadowEffect()
+    shadow.setBlurRadius(0)
+    shadow.setOffset(0, 5)
+    shadow.setColor(QColor(85, 85, 85))
+    btn.setGraphicsEffect(shadow)
+    return btn
+
+
 class SplashScreen(QWidget):
     def __init__(self, on_finished=None):
         super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
@@ -130,14 +157,11 @@ class SplashScreen(QWidget):
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QBrush(dumbbell_color))
 
-        # Bara centrală
         painter.drawRoundedRect(QRectF(-34, -4, 68, 8), 4, 4)
 
-        # Greutăți interioare
         for x_pos in (-22, 14):
             painter.drawRoundedRect(QRectF(x_pos, -15, 8, 30), 3.5, 3.5)
 
-        # Greutăți exterioare
         for x_pos in (-32, 24):
             painter.drawRoundedRect(QRectF(x_pos, -11, 7, 22), 3, 3)
 
@@ -151,7 +175,6 @@ class SplashScreen(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
 
-        # Chenar pătrat rotunjit cu fundal roz cald
         rect = QRectF(6, 6, size - 12, size - 12)
         path = QPainterPath()
         path.addRoundedRect(rect, 22, 22)
@@ -160,13 +183,11 @@ class SplashScreen(QWidget):
         painter.setPen(QPen(QColor("#1A1A1A"), 2.2))
         painter.drawPath(path)
 
-        # Două gantere încrucișate ca în model
         painter.setClipPath(path)
         self._draw_dumbbell(painter, size * 0.52, size * 0.44, -34, 1.15)
         self._draw_dumbbell(painter, size * 0.48, size * 0.52, 34, 1.15)
         painter.setClipping(False)
 
-        # Textul "Fitlog" pe mijloc
         font = QFont("Segoe Script", 30)
         if not font.exactMatch():
             font = QFont("Brush Script MT", 32)
@@ -178,7 +199,6 @@ class SplashScreen(QWidget):
 
         text_rect = QRectF(10, size * 0.34, size - 20, 62)
 
-        # Contur fin alb pentru lizibilitate peste gantere
         painter.setPen(QPen(QColor("#FFF0F7"), 3))
         for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
             painter.drawText(text_rect.translated(dx, dy), Qt.AlignmentFlag.AlignCenter, "Fitlog")
@@ -252,104 +272,20 @@ class Upperbody(QMainWindow):
         layout.addWidget(Titlul, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addSpacing(40)
 
-        Chest = QPushButton("Chest")
-        Chest.setFixedHeight(50)
-        Chest.setFixedWidth(200)
-        Chest.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        Chest.setGraphicsEffect(shadow)
+        Chest = creeaza_buton_meniu_roz("Chest")
         layout.addWidget(Chest, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
 
-        Arms = QPushButton("Arms")
-        Arms.setFixedHeight(50)
-        Arms.setFixedWidth(200)
-        Arms.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        Arms.setGraphicsEffect(shadow)
+        Arms = creeaza_buton_meniu_roz("Arms")
         layout.addWidget(Arms, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
-        Shoulders = QPushButton("Shoulders")
-        Shoulders.setFixedHeight(50)
-        Shoulders.setFixedWidth(200)
-        Shoulders.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        Shoulders.setGraphicsEffect(shadow)
+        Shoulders = creeaza_buton_meniu_roz("Shoulders")
         layout.addWidget(Shoulders, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
-        Back = QPushButton("Back")
-        Back.setFixedHeight(50)
-        Back.setFixedWidth(200)
-        Back.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        Back.setGraphicsEffect(shadow)
+        Back = creeaza_buton_meniu_roz("Back")
         layout.addWidget(Back, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addSpacing(20)
         layout.addStretch()
@@ -407,54 +343,12 @@ class Lowerbody(QMainWindow):
         Titlul.setStyleSheet("color: white; font-size: 40px; font-weight: bold; font-family: Segoe UI;")
         layout.addWidget(Titlul, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addSpacing(40)
-        Glutes = QPushButton("Glutes")
-        Glutes.setFixedHeight(50)
-        Glutes.setFixedWidth(200)
-        Glutes.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        Glutes.setGraphicsEffect(shadow)
+        Glutes = creeaza_buton_meniu_roz("Glutes")
         layout.addWidget(Glutes, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
 
-        Legs = QPushButton("Legs")
-        Legs.setFixedHeight(50)
-        Legs.setFixedWidth(200)
-        Legs.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        Legs.setGraphicsEffect(shadow)
+        Legs = creeaza_buton_meniu_roz("Legs")
         layout.addWidget(Legs, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
@@ -516,104 +410,20 @@ class sport(QMainWindow):
         Question.setWordWrap(True)
         layout.addWidget(Question)
         layout.addSpacing(40)
-        UpperBody = QPushButton("UpperBody")
-        UpperBody.setFixedHeight(50)
-        UpperBody.setFixedWidth(200)
-        UpperBody.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        UpperBody.setGraphicsEffect(shadow)
+        UpperBody = creeaza_buton_meniu_roz("UpperBody")
         layout.addWidget(UpperBody, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
 
-        LowerBody = QPushButton("LowerBody")
-        LowerBody.setFixedHeight(50)
-        LowerBody.setFixedWidth(200)
-        LowerBody.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        LowerBody.setGraphicsEffect(shadow)
+        LowerBody = creeaza_buton_meniu_roz("LowerBody")
         layout.addWidget(LowerBody, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
-        Core = QPushButton("Core")
-        Core.setFixedHeight(50)
-        Core.setFixedWidth(200)
-        Core.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        Core.setGraphicsEffect(shadow)
+        Core = creeaza_buton_meniu_roz("Core")
         layout.addWidget(Core, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
-        Cardio = QPushButton("Cardio")
-        Cardio.setFixedHeight(50)
-        Cardio.setFixedWidth(200)
-        Cardio.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        Cardio.setGraphicsEffect(shadow)
+        Cardio = creeaza_buton_meniu_roz("Cardio")
         layout.addWidget(Cardio, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
@@ -636,6 +446,78 @@ class sport(QMainWindow):
         if self.fereastra_sport:
             self.fereastra_sport.show()
             self.close()
+
+
+class PaginaMasaGoala(QMainWindow):
+    def __init__(self, nume_masa: str, fereastra_inapoi=None, current_user_email=None):
+        super().__init__()
+        self.nume_masa = nume_masa
+        self.fereastra_inapoi = fereastra_inapoi
+        self.current_user_email = current_user_email
+        self.setWindowTitle(f"Fitlog - {nume_masa}")
+        self.resize(380, 720)
+        self.setFixedHeight(720)
+        self.setFixedWidth(380)
+
+        widgetprincipal = QWidget()
+        widgetprincipal.setObjectName('widgetprincipal')
+        widgetprincipal.setStyleSheet(
+            f"#widgetprincipal{{\n"
+            f"border-image:url({BG_PATH});\n"
+            f"}}"
+        )
+        widgetprincipal.setContentsMargins(40, 5, 40, 70)
+
+        layout = QVBoxLayout(widgetprincipal)
+        header_layout = QHBoxLayout()
+
+        btn_back = QPushButton("←")
+        btn_back.setFixedSize(40, 40)
+        btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_back.setStyleSheet(
+            "QPushButton {"
+            "    color: black; "
+            "    font-size: 26px; "
+            "    font-weight: bold; "
+            "    background: transparent; "
+            "    border: none; "
+            "}"
+            "QPushButton:hover {"
+            "    color: white; "
+            "}"
+        )
+        btn_back.clicked.connect(self.go_back)
+        header_layout.addWidget(btn_back)
+        header_layout.addStretch()
+
+        layout.addLayout(header_layout)
+        layout.addStretch()
+        self.setCentralWidget(widgetprincipal)
+
+    def go_back(self):
+        if self.fereastra_inapoi:
+            self.fereastra_inapoi.show()
+            self.close()
+
+
+class BreakfastPage(PaginaMasaGoala):
+    def __init__(self, fereastra_inapoi=None, current_user_email=None):
+        super().__init__("Breakfast", fereastra_inapoi=fereastra_inapoi, current_user_email=current_user_email)
+
+
+class LunchPage(PaginaMasaGoala):
+    def __init__(self, fereastra_inapoi=None, current_user_email=None):
+        super().__init__("Lunch", fereastra_inapoi=fereastra_inapoi, current_user_email=current_user_email)
+
+
+class DinnerPage(PaginaMasaGoala):
+    def __init__(self, fereastra_inapoi=None, current_user_email=None):
+        super().__init__("Dinner", fereastra_inapoi=fereastra_inapoi, current_user_email=current_user_email)
+
+
+class SnackPage(PaginaMasaGoala):
+    def __init__(self, fereastra_inapoi=None, current_user_email=None):
+        super().__init__("Snack", fereastra_inapoi=fereastra_inapoi, current_user_email=current_user_email)
 
 
 class food(QMainWindow):
@@ -686,33 +568,50 @@ class food(QMainWindow):
         Question.setWordWrap(True)
         layout.addWidget(Question)
         layout.addSpacing(40)
-        Breakfast = QPushButton("Breakfast")
-        Breakfast.setFixedHeight(50)
-        Breakfast.setFixedWidth(200)
-        Breakfast.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        Breakfast.setGraphicsEffect(shadow)
-        layout.addWidget(Breakfast, alignment=Qt.AlignmentFlag.AlignHCenter)
 
+        Breakfast = creeaza_buton_meniu_roz("Breakfast")
+        layout.addWidget(Breakfast, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addSpacing(20)
+
+        Lunch = creeaza_buton_meniu_roz("Lunch")
+        layout.addWidget(Lunch, alignment=Qt.AlignmentFlag.AlignHCenter)
+        layout.addSpacing(20)
+
+        Dinner = creeaza_buton_meniu_roz("Dinner")
+        layout.addWidget(Dinner, alignment=Qt.AlignmentFlag.AlignHCenter)
+        layout.addSpacing(20)
+
+        Snack = creeaza_buton_meniu_roz("Snack")
+        layout.addWidget(Snack, alignment=Qt.AlignmentFlag.AlignHCenter)
+
         layout.addStretch()
+
+        Breakfast.clicked.connect(self.deschide_breakfast)
+        Lunch.clicked.connect(self.deschide_lunch)
+        Dinner.clicked.connect(self.deschide_dinner)
+        Snack.clicked.connect(self.deschide_snack)
+
         self.setCentralWidget(widgetprincipal)
+
+    def deschide_breakfast(self):
+        self.fereastranoua = BreakfastPage(fereastra_inapoi=self, current_user_email=self.current_user_email)
+        self.fereastranoua.show()
+        self.hide()
+
+    def deschide_lunch(self):
+        self.fereastranoua = LunchPage(fereastra_inapoi=self, current_user_email=self.current_user_email)
+        self.fereastranoua.show()
+        self.hide()
+
+    def deschide_dinner(self):
+        self.fereastranoua = DinnerPage(fereastra_inapoi=self, current_user_email=self.current_user_email)
+        self.fereastranoua.show()
+        self.hide()
+
+    def deschide_snack(self):
+        self.fereastranoua = SnackPage(fereastra_inapoi=self, current_user_email=self.current_user_email)
+        self.fereastranoua.show()
+        self.hide()
 
     def go_back(self):
         if self.fereastra_food:
@@ -2051,41 +1950,12 @@ class paginadestart(QMainWindow):
         textinterest.setStyleSheet("color: white; font-size: 25px; font-weight: bold; font-family: Segoe UI;")
         layout.addWidget(textinterest, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addSpacing(20)
-        Sport = QPushButton("Sport")
-        Sport.setFixedHeight(50)
-        Sport.setFixedWidth(200)
-        Sport.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        Sport.setGraphicsEffect(shadow)
+        Sport = creeaza_buton_meniu_roz("Sport")
         layout.addWidget(Sport, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(15)
 
-        Food = QPushButton("Food")
-        Food.setFixedHeight(50)
-        Food.setFixedWidth(200)
-        Food.setStyleSheet(Sport.styleSheet())
-        shadow2 = QGraphicsDropShadowEffect()
-        shadow2.setBlurRadius(0)
-        shadow2.setOffset(0, 5)
-        shadow2.setColor(QColor(85, 85, 85))
-        Food.setGraphicsEffect(shadow2)
+        Food = creeaza_buton_meniu_roz("Food")
         layout.addWidget(Food, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addStretch()
@@ -3610,41 +3480,12 @@ class primaclasa(QMainWindow):
         layout.addWidget(titlu, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addSpacing(30)
 
-        signin = QPushButton("Sign in")
-        signin.setFixedHeight(50)
-        signin.setFixedWidth(200)
-        signin.setStyleSheet(
-            "QPushButton{"
-            "background-color: white;"
-            "border: none;"
-            "border-radius: 25px;"
-            "font-size: 25px;"
-            "font-family: Segoe UI;"
-            "font-weight: bold;"
-            "}"
-            "QPushButton:hover{"
-            "color: white;"
-            "background-color: black;"
-            "}"
-        )
-        shadow = QGraphicsDropShadowEffect()
-        shadow.setBlurRadius(0)
-        shadow.setOffset(0, 5)
-        shadow.setColor(QColor(85, 85, 85))
-        signin.setGraphicsEffect(shadow)
+        signin = creeaza_buton_meniu_roz("Sign in")
         layout.addWidget(signin, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(15)
 
-        login = QPushButton("Log in")
-        login.setFixedHeight(50)
-        login.setFixedWidth(200)
-        login.setStyleSheet(signin.styleSheet())
-        shadow2 = QGraphicsDropShadowEffect()
-        shadow2.setBlurRadius(0)
-        shadow2.setOffset(0, 5)
-        shadow2.setColor(QColor(85, 85, 85))
-        login.setGraphicsEffect(shadow2)
+        login = creeaza_buton_meniu_roz("Log in")
         layout.addWidget(login, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(30)
