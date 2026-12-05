@@ -5,7 +5,7 @@ import sqlite3
 import hashlib
 import re
 
-from PyQt6.QtCore import Qt, QEvent, QTimer, QDate, QSize, QPropertyAnimation, QEasingCurve, QRectF
+from PyQt6.QtCore import Qt, QEvent, QTimer, QDate, QSize, QPropertyAnimation, QEasingCurve, QRectF, pyqtSignal
 from PyQt6.QtGui import (
     QColor, QFont, QIcon, QPainter, QPixmap, QAction, QIntValidator,
     QPen, QPainterPath, QBrush
@@ -20,6 +20,193 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BG_PATH = os.path.join(BASE_DIR, "pozabackground.jpeg").replace("\\", "/")
 AVATARS_DIR = os.path.join(BASE_DIR, "avatars")
 LOGO_PATH = os.path.join(BASE_DIR, "logo.png")
+
+BREAKFAST_1_PATH = os.path.join(BASE_DIR, "breakfast1.jpeg").replace("\\", "/")
+BREAKFAST_2_PATH = os.path.join(BASE_DIR, "breakfast2.jpeg").replace("\\", "/")
+BREAKFAST_3_PATH = os.path.join(BASE_DIR, "breakfast3.jpeg").replace("\\", "/")
+BREAKFAST_4_PATH = os.path.join(BASE_DIR, "breakfast 4.jpeg").replace("\\", "/")
+BREAKFAST_5_PATH = os.path.join(BASE_DIR, "breakfast5.jpeg").replace("\\", "/")
+BREAKFAST_6_PATH = os.path.join(BASE_DIR, "breakfast6.jpeg").replace("\\", "/")
+BREAKFAST_7_PATH = os.path.join(BASE_DIR, "breakfast7.jpeg").replace("\\", "/")
+BREAKFAST_8_PATH = os.path.join(BASE_DIR, "breakfast8.jpeg").replace("\\", "/")
+BREAKFAST_9_PATH = os.path.join(BASE_DIR, "breakfast9.jpeg").replace("\\", "/")
+
+
+def rezolva_cale_imagine(nume_fisier: str) -> str:
+    if not nume_fisier:
+        return ""
+    if os.path.isabs(nume_fisier):
+        return nume_fisier.replace("\\", "/")
+    return os.path.join(BASE_DIR, nume_fisier).replace("\\", "/")
+
+
+# ==============================================================================
+# DATE PREPARATE BREAKFAST
+# Schimba numele fisierelor din BREAKFAST_1_PATH ... BREAKFAST_9_PATH de mai sus
+# cu numele exact al pozelor puse in folderul proiectului.
+# ==============================================================================
+BREAKFAST_RECIPES = [
+    {
+        "title": "Scrambled Eggs Toast with Sautéed Mushrooms & Chives",
+        "image_file": BREAKFAST_1_PATH,
+        "calories": "~360 kcal",
+        "ingredients": [
+            "1 large slice of sourdough or whole-grain bread (~60–70 g)",
+            "2 medium eggs",
+            "70–80 g button or cremini mushrooms",
+            "1 tsp olive oil or light butter",
+            "1 tbsp finely chopped chives, salt, freshly ground black pepper",
+        ],
+        "instructions": [
+            "Toast the bread slice until golden and crispy.",
+            "Slice the mushrooms and sauté them in a non-stick pan with a little oil or butter until browned and moisture has evaporated; season with salt and pepper, then set aside.",
+            "In the same pan over low-to-medium heat, pour in the beaten eggs and stir gently until soft, creamy scrambles form.",
+            "Place the eggs on the toast, top with the mushrooms, and sprinkle with chives and pepper.",
+        ],
+    },
+    {
+        "title": "Avocado Toast with Cherry Tomatoes, Mozzarella & Balsamic Glaze",
+        "image_file": BREAKFAST_2_PATH,
+        "calories": "~430 kcal",
+        "ingredients": [
+            "1 thick slice of rustic or sourdough bread (~70 g)",
+            "1/2 ripe avocado (~75 g)",
+            "80–100 g cherry tomatoes (red and yellow)",
+            "60 g fresh mozzarella or mozzarella pearls",
+            "1 tsp balsamic glaze",
+            "Fresh basil leaves, chili flakes, salt, black pepper",
+        ],
+        "instructions": [
+            "Toast the bread in a toaster or on a grill pan.",
+            "Mash the avocado with a fork along with a pinch of salt and pepper, then spread it over the toast.",
+            "Halve the cherry tomatoes and arrange them over the avocado alongside pieces of mozzarella.",
+            "Add fresh basil leaves, drizzle with balsamic glaze, and sprinkle chili flakes to taste.",
+        ],
+    },
+    {
+        "title": "Avocado Toast with Poached Eggs",
+        "image_file": BREAKFAST_3_PATH,
+        "calories": "~395 kcal",
+        "ingredients": [
+            "2 medium slices of whole-grain or seeded bread (~60 g total)",
+            "1/2 avocado (~75 g)",
+            "2 fresh eggs",
+            "1 tbsp white vinegar (for poaching, optional)",
+            "Salt, freshly ground black pepper",
+        ],
+        "instructions": [
+            "Toast the bread slices.",
+            "Mash the avocado with a fork, season with salt and pepper, and spread evenly onto the toast.",
+            "Bring water to a gentle simmer in a small saucepan (not a rolling boil), add the vinegar, and create a slight swirl; crack each egg into a small bowl and slide it into the water for about 3 minutes for a runny yolk.",
+            "Lift the eggs out with a slotted spoon, pat dry briefly on a paper towel, place them on top of the avocado, and season with pepper.",
+        ],
+    },
+    {
+        "title": "Avocado Toast with Smoked Salmon & Chia Seeds",
+        "image_file": BREAKFAST_4_PATH,
+        "calories": "~445 kcal",
+        "ingredients": [
+            "2 slices of toast or whole-grain bread (~60 g total)",
+            "1/2 avocado (~75 g)",
+            "70–80 g sliced smoked salmon",
+            "1 tsp chia seeds",
+            "Black pepper or a squeeze of lemon juice (optional)",
+        ],
+        "instructions": [
+            "Lightly toast the slices of bread.",
+            "Mash the avocado and spread it over each slice.",
+            "Layer the smoked salmon slices over the avocado.",
+            "Sprinkle chia seeds on top (plus optional lemon juice or black pepper).",
+        ],
+    },
+    {
+        "title": "Savory Stuffed Croissants (Ham & Mozzarella / Avocado & Tomato)",
+        "image_file": BREAKFAST_5_PATH,
+        "calories": "~490 kcal (per stuffed croissant; ~980 kcal for both shown)",
+        "ingredients": [
+            "Option 1 (top): 1 butter croissant (~65 g), 2 slices ham or turkey (~40 g), 30 g mozzarella, 2 tomato slices, 1–2 lettuce leaves",
+            "Option 2 (bottom): 1 butter croissant (~65 g), 1 tbsp light cream cheese (~25 g), 1/4 sliced avocado (~40 g), 2 tomato slices, a few pine nuts or sesame seeds",
+        ],
+        "instructions": [
+            "Slice the croissant horizontally without cutting all the way through, and warm it for 2–3 minutes in an oven or air fryer if desired.",
+            "For the ham option: layer in the lettuce, ham, tomato slices, and mozzarella (warm for 1–2 extra minutes if you want the cheese slightly melted).",
+            "For the avocado option: spread cream cheese on the bottom half, add sliced avocado and tomato, and sprinkle with seeds.",
+        ],
+    },
+    {
+        "title": "Caprese Salad with Avocado, Cherry Tomatoes & Mini Mozzarella",
+        "image_file": BREAKFAST_6_PATH,
+        "calories": "~380 kcal",
+        "ingredients": [
+            "150 g cherry tomatoes",
+            "1/2 avocado (~75 g)",
+            "100 g mini mozzarella balls (bocconcini or pearls)",
+            "A handful of fresh basil leaves",
+            "1 tsp extra-virgin olive oil",
+            "1 tsp balsamic vinegar or balsamic glaze",
+            "Salt, freshly ground black pepper",
+        ],
+        "instructions": [
+            "Halve the cherry tomatoes (or leave tiny ones whole) and place them in a bowl.",
+            "Dice or slice the avocado and add it to the bowl with drained mozzarella balls.",
+            "Add whole fresh basil leaves, then drizzle with olive oil and balsamic vinegar or glaze.",
+            "Season generously with salt and pepper and toss gently so the avocado holds its shape.",
+        ],
+    },
+    {
+        "title": "Yogurt Bowl with Banana, Berries, Chia Seeds & Honey",
+        "image_file": BREAKFAST_7_PATH,
+        "calories": "~410 kcal",
+        "ingredients": [
+            "200 g Greek yogurt (2% or 5% fat) or skyr",
+            "1/2 banana, sliced (~50–60 g)",
+            "50 g fresh strawberries, sliced",
+            "30 g blueberries and 30 g raspberries",
+            "1 tsp chia seeds",
+            "1 tsp honey (optional, plus 1–2 tbsp granola on the side)",
+        ],
+        "instructions": [
+            "Spoon the Greek yogurt or skyr into a bowl and smooth the top.",
+            "Arrange banana slices on one side, strawberries and berries on the other, and scatter chia seeds down the center.",
+            "Drizzle a thin line of honey over the top and serve immediately (with optional granola).",
+        ],
+    },
+    {
+        "title": "Yogurt Bowl with Banana, Blueberries, Raspberries & Granola",
+        "image_file": BREAKFAST_8_PATH,
+        "calories": "~435 kcal",
+        "ingredients": [
+            "200 g Greek yogurt or creamy plain yogurt",
+            "1/2 banana, sliced (~60 g)",
+            "40 g blueberries",
+            "40 g raspberries (fresh, frozen, or freeze-dried pieces)",
+            "30 g crunchy granola",
+        ],
+        "instructions": [
+            "Add the yogurt to a breakfast bowl.",
+            "Arrange the sliced banana, blueberries, and raspberries in rows or sections.",
+            "Sprinkle the granola right before serving to keep it crisp.",
+        ],
+    },
+    {
+        "title": "Fitness Plate with Avocado Toast, Scrambled Eggs & Blueberries",
+        "image_file": BREAKFAST_9_PATH,
+        "calories": "~440 kcal",
+        "ingredients": [
+            "1 slice of whole-grain or sourdough bread (~55–60 g)",
+            "1/2 avocado (~75 g)",
+            "2 medium eggs",
+            "70–80 g fresh blueberries",
+            "1 tsp oil or butter for cooking",
+            "Salt, black pepper, chili flakes",
+        ],
+        "instructions": [
+            "Toast the bread slice, mash the avocado with salt and pepper, and spread it on the toast.",
+            "Whisk the eggs with a pinch of salt and cook gently in a pan until soft and scrambled.",
+            "Plate the avocado toast alongside the scrambled eggs (topped with chili flakes) and a generous serving of fresh blueberries.",
+        ],
+    },
+]
 
 
 def init_db():
@@ -119,6 +306,302 @@ def creeaza_buton_meniu_roz(text: str) -> QPushButton:
     shadow.setColor(QColor(85, 85, 85))
     btn.setGraphicsEffect(shadow)
     return btn
+
+
+def incarca_pixmap_preparat(image_file: str, width: int, height: int) -> QPixmap:
+    cale = rezolva_cale_imagine(image_file)
+    canvas = QPixmap(width, height)
+    canvas.fill(Qt.GlobalColor.transparent)
+
+    painter = QPainter(canvas)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+    rect = QRectF(0, 0, width, height)
+    path = QPainterPath()
+    path.addRoundedRect(rect, 14, 14)
+    painter.setClipPath(path)
+
+    sursa = QPixmap(cale) if cale and os.path.exists(cale) else QPixmap()
+    if not sursa.isNull():
+        scalata = sursa.scaled(
+            width,
+            height,
+            Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+            Qt.TransformationMode.SmoothTransformation
+        )
+        x = (width - scalata.width()) // 2
+        y = (height - scalata.height()) // 2
+        painter.drawPixmap(x, y, scalata)
+    else:
+        painter.fillRect(rect, QColor("#F3E8EE"))
+        painter.setClipping(False)
+        painter.setPen(QPen(QColor("#555555"), 1.5, Qt.PenStyle.DashLine))
+        painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), 14, 14)
+
+        painter.setPen(QColor("#444444"))
+        font_titlu = QFont("Segoe UI", 12)
+        font_titlu.setBold(True)
+        painter.setFont(font_titlu)
+        painter.drawText(
+            QRectF(12, height * 0.32, width - 24, 28),
+            Qt.AlignmentFlag.AlignCenter,
+            "Adauga poza preparatului"
+        )
+
+        font_sub = QFont("Segoe UI", 10)
+        painter.setFont(font_sub)
+        painter.setPen(QColor("#777777"))
+        painter.drawText(
+            QRectF(12, height * 0.52, width - 24, 24),
+            Qt.AlignmentFlag.AlignCenter,
+            os.path.basename(image_file) if image_file else "fisier_imagine.jpg"
+        )
+
+    if not sursa.isNull():
+        painter.setClipping(False)
+
+    painter.setPen(QPen(QColor("#222222"), 1.2))
+    painter.drawRoundedRect(rect.adjusted(0.6, 0.6, -0.6, -0.6), 14, 14)
+    painter.end()
+
+    return canvas
+
+
+class CardPreparatBreakfast(QWidget):
+    clicked = pyqtSignal(dict)
+
+    def __init__(self, recipe: dict, parent=None):
+        super().__init__(parent)
+        self.recipe = recipe
+        self.setObjectName("card_preparat")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setStyleSheet(
+            "#card_preparat {"
+            "    background-color: white;"
+            "    border: 1px solid black;"
+            "    border-radius: 16px;"
+            "}"
+            "#card_preparat:hover {"
+            "    background-color: #FFF5FA;"
+            "    border: 2px solid #FF5CA8;"
+            "}"
+        )
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(10, 10, 10, 12)
+        layout.setSpacing(8)
+
+        self.lbl_poza = QLabel()
+        self.lbl_poza.setFixedSize(256, 160)
+        self.lbl_poza.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_poza.setStyleSheet("background: transparent; border: none;")
+        self.lbl_poza.setPixmap(
+            incarca_pixmap_preparat(recipe.get("image_file", ""), 256, 160)
+        )
+        layout.addWidget(self.lbl_poza, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        self.lbl_titlu = QLabel(recipe.get("title", ""))
+        self.lbl_titlu.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_titlu.setWordWrap(True)
+        self.lbl_titlu.setStyleSheet(
+            "color: #1A1A1A;"
+            "font-size: 14px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+            "background: transparent;"
+            "border: none;"
+        )
+        layout.addWidget(self.lbl_titlu)
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit(self.recipe)
+        super().mousePressEvent(event)
+
+
+class DetaliiPreparatPage(QMainWindow):
+    def __init__(self, recipe: dict, fereastra_inapoi=None, current_user_email=None):
+        super().__init__()
+        self.recipe = recipe
+        self.fereastra_inapoi = fereastra_inapoi
+        self.current_user_email = current_user_email
+
+        titlu_preparat = recipe.get("title", "Recipe")
+        self.setWindowTitle(f"Fitlog - {titlu_preparat}")
+        self.resize(380, 720)
+        self.setFixedHeight(720)
+        self.setFixedWidth(380)
+
+        widgetprincipal = QWidget()
+        widgetprincipal.setObjectName('widgetprincipal')
+        widgetprincipal.setStyleSheet(
+            f"#widgetprincipal{{\n"
+            f"border-image:url({BG_PATH});\n"
+            f"}}"
+        )
+        widgetprincipal.setContentsMargins(24, 15, 18, 30)
+
+        layout = QVBoxLayout(widgetprincipal)
+        layout.setSpacing(10)
+
+        header_layout = QHBoxLayout()
+        btn_back = QPushButton("←")
+        btn_back.setFixedSize(40, 40)
+        btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_back.setStyleSheet(
+            "QPushButton {"
+            "    color: black; "
+            "    font-size: 26px; "
+            "    font-weight: bold; "
+            "    background: transparent; "
+            "    border: none; "
+            "}"
+            "QPushButton:hover {"
+            "    color: white; "
+            "}"
+        )
+        btn_back.clicked.connect(self.go_back)
+
+        lbl_header = QLabel("Breakfast")
+        lbl_header.setStyleSheet(
+            "color: white; font-size: 22px; font-weight: bold; font-family: Segoe UI;"
+        )
+
+        header_layout.addWidget(btn_back)
+        header_layout.addStretch()
+        header_layout.addWidget(lbl_header)
+        header_layout.addStretch()
+        header_layout.addSpacing(40)
+        layout.addLayout(header_layout)
+
+        card = QWidget()
+        card.setObjectName("detalii_card")
+        card.setStyleSheet(
+            "#detalii_card {"
+            "    background-color: white;"
+            "    border: 1px solid black;"
+            "    border-radius: 16px;"
+            "}"
+        )
+        card_layout = QVBoxLayout(card)
+        card_layout.setContentsMargins(14, 14, 14, 18)
+        card_layout.setSpacing(10)
+
+        lbl_titlu = QLabel(titlu_preparat)
+        lbl_titlu.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lbl_titlu.setWordWrap(True)
+        lbl_titlu.setStyleSheet(
+            "color: #111111;"
+            "font-size: 18px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+            "background: transparent;"
+        )
+        card_layout.addWidget(lbl_titlu)
+
+        lbl_poza = QLabel()
+        lbl_poza.setFixedSize(276, 175)
+        lbl_poza.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lbl_poza.setStyleSheet("background: transparent;")
+        lbl_poza.setPixmap(
+            incarca_pixmap_preparat(recipe.get("image_file", ""), 276, 175)
+        )
+        card_layout.addWidget(lbl_poza, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        calorii = recipe.get("calories", "")
+        if calorii:
+            lbl_cal = QLabel(f"Calories: {calorii}")
+            lbl_cal.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            lbl_cal.setWordWrap(True)
+            lbl_cal.setStyleSheet(
+                "color: #FF5CA8;"
+                "font-size: 14px;"
+                "font-weight: bold;"
+                "font-family: Segoe UI;"
+                "background: #FFF0F7;"
+                "border-radius: 10px;"
+                "padding: 6px 10px;"
+            )
+            card_layout.addWidget(lbl_cal)
+
+        lbl_ingr_titlu = QLabel("Ingredients:")
+        lbl_ingr_titlu.setStyleSheet(
+            "color: #111111;"
+            "font-size: 16px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+        )
+        card_layout.addWidget(lbl_ingr_titlu)
+
+        for ingr in recipe.get("ingredients", []):
+            lbl_ingr = QLabel(f"• {ingr}")
+            lbl_ingr.setWordWrap(True)
+            lbl_ingr.setStyleSheet(
+                "color: #2B2B2B;"
+                "font-size: 13px;"
+                "font-weight: bold;"
+                "font-family: Segoe UI;"
+                "padding-left: 4px;"
+            )
+            card_layout.addWidget(lbl_ingr)
+
+        card_layout.addSpacing(4)
+
+        lbl_prep_titlu = QLabel("Instructions:")
+        lbl_prep_titlu.setStyleSheet(
+            "color: #111111;"
+            "font-size: 16px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+        )
+        card_layout.addWidget(lbl_prep_titlu)
+
+        for idx, pas in enumerate(recipe.get("instructions", []), start=1):
+            lbl_pas = QLabel(f"{idx}. {pas}")
+            lbl_pas.setWordWrap(True)
+            lbl_pas.setStyleSheet(
+                "color: #2B2B2B;"
+                "font-size: 13px;"
+                "font-weight: bold;"
+                "font-family: Segoe UI;"
+                "padding-left: 4px;"
+            )
+            card_layout.addWidget(lbl_pas)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(card)
+        scroll.setStyleSheet("""
+            QScrollArea {
+                border: none;
+                background: transparent;
+            }
+            QScrollBar:vertical {
+                border: 1px solid rgba(255, 255, 255, 0.35);
+                background: rgba(0, 0, 0, 0.25);
+                width: 10px;
+                margin: 2px 0px 2px 2px;
+                border-radius: 5px;
+            }
+            QScrollBar::handle:vertical {
+                background: white;
+                min-height: 45px;
+                border-radius: 5px;
+            }
+            QScrollBar::handle:vertical:hover {
+                background: #FFB6D9;
+            }
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+                height: 0px;
+            }
+        """)
+        layout.addWidget(scroll)
+        self.setCentralWidget(widgetprincipal)
+
+    def go_back(self):
+        if self.fereastra_inapoi:
+            self.fereastra_inapoi.show()
+            self.close()
 
 
 class SplashScreen(QWidget):
@@ -500,9 +983,115 @@ class PaginaMasaGoala(QMainWindow):
             self.close()
 
 
-class BreakfastPage(PaginaMasaGoala):
+class BreakfastPage(QMainWindow):
     def __init__(self, fereastra_inapoi=None, current_user_email=None):
-        super().__init__("Breakfast", fereastra_inapoi=fereastra_inapoi, current_user_email=current_user_email)
+        super().__init__()
+        self.fereastra_inapoi = fereastra_inapoi
+        self.current_user_email = current_user_email
+        self.fereastra_detalii = None
+        self.setWindowTitle("Fitlog - Breakfast")
+        self.resize(380, 720)
+        self.setFixedHeight(720)
+        self.setFixedWidth(380)
+
+        widgetprincipal = QWidget()
+        widgetprincipal.setObjectName('widgetprincipal')
+        widgetprincipal.setStyleSheet(
+            f"#widgetprincipal{{\n"
+            f"border-image:url({BG_PATH});\n"
+            f"}}"
+        )
+        widgetprincipal.setContentsMargins(24, 15, 16, 30)
+
+        layout = QVBoxLayout(widgetprincipal)
+        layout.setSpacing(10)
+
+        header_layout = QHBoxLayout()
+        btn_back = QPushButton("←")
+        btn_back.setFixedSize(40, 40)
+        btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_back.setStyleSheet(
+            "QPushButton {"
+            "    color: black; "
+            "    font-size: 26px; "
+            "    font-weight: bold; "
+            "    background: transparent; "
+            "    border: none; "
+            "}"
+            "QPushButton:hover {"
+            "    color: white; "
+            "}"
+        )
+        btn_back.clicked.connect(self.go_back)
+
+        titlu = QLabel("Breakfast")
+        titlu.setStyleSheet(
+            "color: white; font-size: 28px; font-weight: bold; font-family: Segoe UI;"
+        )
+
+        header_layout.addWidget(btn_back)
+        header_layout.addStretch()
+        header_layout.addWidget(titlu)
+        header_layout.addStretch()
+        header_layout.addSpacing(40)
+        layout.addLayout(header_layout)
+
+        list_container = QWidget()
+        list_container.setStyleSheet("background: transparent;")
+        list_layout = QVBoxLayout(list_container)
+        list_layout.setContentsMargins(4, 4, 6, 10)
+        list_layout.setSpacing(14)
+
+        for recipe in BREAKFAST_RECIPES:
+            card = CardPreparatBreakfast(recipe)
+            card.clicked.connect(self.deschide_preparat)
+            list_layout.addWidget(card)
+
+        list_layout.addStretch()
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(list_container)
+        scroll.setStyleSheet("""
+            QScrollArea {
+                border: none;
+                background: transparent;
+            }
+            QScrollBar:vertical {
+                border: 1px solid rgba(255, 255, 255, 0.35);
+                background: rgba(0, 0, 0, 0.25);
+                width: 10px;
+                margin: 2px 0px 2px 2px;
+                border-radius: 5px;
+            }
+            QScrollBar::handle:vertical {
+                background: white;
+                min-height: 45px;
+                border-radius: 5px;
+            }
+            QScrollBar::handle:vertical:hover {
+                background: #FFB6D9;
+            }
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+                height: 0px;
+            }
+        """)
+        layout.addWidget(scroll)
+        self.setCentralWidget(widgetprincipal)
+
+    def deschide_preparat(self, recipe: dict):
+        self.fereastra_detalii = DetaliiPreparatPage(
+            recipe=recipe,
+            fereastra_inapoi=self,
+            current_user_email=self.current_user_email
+        )
+        self.fereastra_detalii.show()
+        self.hide()
+
+    def go_back(self):
+        if self.fereastra_inapoi:
+            self.fereastra_inapoi.show()
+            self.close()
 
 
 class LunchPage(PaginaMasaGoala):
@@ -985,7 +1574,7 @@ class PaginaProgres(QMainWindow):
             f"border-image:url({BG_PATH});\n"
             f"}}"
         )
-        widgetprincipal.setContentsMargins(35, 25, 35, 35)
+        widgetprincipal.setContentsMargins(35, 25, 27, 35)
 
         layout = QVBoxLayout(widgetprincipal)
         layout.setSpacing(12)
@@ -1050,7 +1639,7 @@ class PaginaProgres(QMainWindow):
         self.list_container = QWidget()
         self.list_container.setStyleSheet("background: transparent;")
         self.list_layout = QVBoxLayout(self.list_container)
-        self.list_layout.setContentsMargins(0, 0, 0, 0)
+        self.list_layout.setContentsMargins(0, 0, 4, 0)
         self.list_layout.setSpacing(12)
 
         scroll = QScrollArea()
@@ -1062,16 +1651,19 @@ class PaginaProgres(QMainWindow):
                 background: transparent;
             }
             QScrollBar:vertical {
-                border: none;
-                background: rgba(255, 255, 255, 0.15);
-                width: 4px;
-                margin: 0px;
-                border-radius: 2px;
+                border: 1px solid rgba(255, 255, 255, 0.35);
+                background: rgba(0, 0, 0, 0.25);
+                width: 10px;
+                margin: 2px 0px 2px 2px;
+                border-radius: 5px;
             }
             QScrollBar::handle:vertical {
-                background: rgba(255, 255, 255, 0.65);
-                min-height: 30px;
-                border-radius: 2px;
+                background: white;
+                min-height: 45px;
+                border-radius: 5px;
+            }
+            QScrollBar::handle:vertical:hover {
+                background: #FFB6D9;
             }
             QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
                 height: 0px;
