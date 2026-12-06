@@ -31,6 +31,19 @@ BREAKFAST_7_PATH = os.path.join(BASE_DIR, "breakfast7.jpeg").replace("\\", "/")
 BREAKFAST_8_PATH = os.path.join(BASE_DIR, "breakfast8.jpeg").replace("\\", "/")
 BREAKFAST_9_PATH = os.path.join(BASE_DIR, "breakfast9.jpeg").replace("\\", "/")
 
+LUNCH_1_PATH = os.path.join(BASE_DIR, "lunch1.jpeg").replace("\\", "/")
+LUNCH_2_PATH = os.path.join(BASE_DIR, "lunch2.jpeg").replace("\\", "/")
+LUNCH_3_PATH = os.path.join(BASE_DIR, "lunch3.jpeg").replace("\\", "/")
+LUNCH_4_PATH = os.path.join(BASE_DIR, "lunch4.jpeg").replace("\\", "/")
+LUNCH_5_PATH = os.path.join(BASE_DIR, "lunch5.jpeg").replace("\\", "/")
+LUNCH_6_PATH = os.path.join(BASE_DIR, "lunch6.jpeg").replace("\\", "/")
+LUNCH_7_PATH = os.path.join(BASE_DIR, "lunch7.jpeg").replace("\\", "/")
+LUNCH_8_PATH = os.path.join(BASE_DIR, "lunch8.jpeg").replace("\\", "/")
+LUNCH_9_PATH = os.path.join(BASE_DIR, "lunch9.jpeg").replace("\\", "/")
+LUNCH_10_PATH = os.path.join(BASE_DIR, "lunch10.jpeg").replace("\\", "/")
+LUNCH_11_PATH = os.path.join(BASE_DIR, "lunch11.jpeg").replace("\\", "/")
+LUNCH_12_PATH = os.path.join(BASE_DIR, "lunch12.jpeg").replace("\\", "/")
+
 
 def rezolva_cale_imagine(nume_fisier: str) -> str:
     if not nume_fisier:
@@ -40,11 +53,6 @@ def rezolva_cale_imagine(nume_fisier: str) -> str:
     return os.path.join(BASE_DIR, nume_fisier).replace("\\", "/")
 
 
-# ==============================================================================
-# DATE PREPARATE BREAKFAST
-# Schimba numele fisierelor din BREAKFAST_1_PATH ... BREAKFAST_9_PATH de mai sus
-# cu numele exact al pozelor puse in folderul proiectului.
-# ==============================================================================
 BREAKFAST_RECIPES = [
     {
         "title": "Scrambled Eggs Toast with Sautéed Mushrooms & Chives",
@@ -209,6 +217,226 @@ BREAKFAST_RECIPES = [
 ]
 
 
+LUNCH_RECIPES = [
+    {
+        "title": "Salmon Poke Bowl with Avocado, Mango & Edamame",
+        "image_file": LUNCH_1_PATH,
+        "calories": "~580 kcal",
+        "ingredients": [
+            "120 g sushi-grade raw salmon, diced",
+            "120 g cooked sushi rice or jasmine rice",
+            "1/2 ripe avocado, sliced (~75 g)",
+            "60 g diced mango",
+            "50 g shelled edamame",
+            "50 g sliced cucumber, 30 g shredded red cabbage, 2 sliced radishes",
+            "1 sheet nori (cut into thin strips), 1 tbsp sesame seeds, sliced green onion, 1 tbsp soy sauce",
+        ],
+        "instructions": [
+            "Place the cooked rice as the base in a wide bowl.",
+            "Arrange the diced salmon in the center, then group the sliced avocado, mango, edamame, cucumber, red cabbage, radishes, and nori strips neatly around it.",
+            "Drizzle with soy sauce and garnish with sesame seeds and chopped green onions.",
+        ],
+    },
+    {
+        "title": "Teriyaki Tofu & Rice Buddha Bowl",
+        "image_file": LUNCH_2_PATH,
+        "calories": "~510 kcal",
+        "ingredients": [
+            "150 g firm tofu, cubed",
+            "120 g cooked white or jasmine rice",
+            "1/2 avocado, diced (~75 g)",
+            "70 g sliced cucumber",
+            "50 g shredded carrots",
+            "1 tbsp teriyaki glaze or soy-honey sauce",
+            "1 tsp sesame seeds, sliced green onion",
+        ],
+        "instructions": [
+            "Pan-sear or air-fry the cubed tofu until golden, then toss it in teriyaki glaze until sticky and coated.",
+            "Assemble the bowl with cooked rice, sliced cucumbers, shredded carrots, diced avocado, and glazed tofu.",
+            "Top with sesame seeds and sliced green onions.",
+        ],
+    },
+    {
+        "title": "Beef & Rice Stuffed Bell Peppers",
+        "image_file": LUNCH_3_PATH,
+        "calories": "~460 kcal (for 2 stuffed halves)",
+        "ingredients": [
+            "2 large red bell peppers, halved and seeded",
+            "150 g lean ground beef",
+            "80 g cooked rice",
+            "80 g crushed tomatoes or tomato sauce",
+            "1/2 small onion, finely chopped, 1 clove garlic",
+            "Fresh parsley, salt, black pepper, paprika",
+        ],
+        "instructions": [
+            "Sauté the chopped onion and garlic in a pan, add the ground beef, and cook until browned; season with salt, pepper, and paprika.",
+            "Stir in the cooked rice and tomato sauce, simmering for 3–4 minutes.",
+            "Spoon the mixture into the bell pepper halves, place them in a baking dish, and bake at 190°C (375°F) for 25–30 minutes until the peppers are tender. Garnish with fresh parsley.",
+        ],
+    },
+    {
+        "title": "Crispy Chicken Alfredo Tagliatelle",
+        "image_file": LUNCH_4_PATH,
+        "calories": "~720 kcal",
+        "ingredients": [
+            "150 g chicken breast",
+            "30 g panko breadcrumbs + 1 beaten egg (for crust)",
+            "90 g dry tagliatelle or fettuccine pasta",
+            "80 ml light cooking cream + 25 g grated Parmesan cheese",
+            "2 cherry tomatoes (halved), fresh parsley, sage leaves, salt, black pepper",
+        ],
+        "instructions": [
+            "Coat the chicken breast in beaten egg and panko breadcrumbs, then pan-fry or air-fry until crispy and cooked through; slice into strips.",
+            "Boil the pasta until al dente, reserving a splash of pasta water.",
+            "Warm the light cream and Parmesan in a pan with black pepper until smooth, then toss the pasta in the sauce.",
+            "Plate the pasta, top with sliced crispy chicken, extra sauce, roasted cherry tomatoes, and fresh parsley.",
+        ],
+    },
+    {
+        "title": "Grilled Ribeye Steak with Mashed Potatoes & Asparagus",
+        "image_file": LUNCH_5_PATH,
+        "calories": "~640 kcal",
+        "ingredients": [
+            "180 g beef steak (sirloin or ribeye)",
+            "180 g potatoes + 1 tbsp milk/butter (for mash)",
+            "80 g asparagus spears & 50 g broccoli florets",
+            "2 tbsp creamy peppercorn sauce",
+            "Fresh rosemary sprigs, salt, black pepper",
+        ],
+        "instructions": [
+            "Boil the potatoes until soft, then mash with milk, a touch of butter, salt, and pepper.",
+            "Sear the seasoned steak in a hot skillet to your preferred doneness, resting it for 5 minutes before slicing; grill or steam the asparagus and broccoli alongside.",
+            "Spread the mashed potatoes on a plate, layer the vegetables and sliced steak on top, drizzle with peppercorn sauce, and garnish with rosemary.",
+        ],
+    },
+    {
+        "title": "Sliced Beef Steak with Feta & Cherry Tomato Salad",
+        "image_file": LUNCH_6_PATH,
+        "calories": "~520 kcal",
+        "ingredients": [
+            "180 g lean beef steak (sirloin or tenderloin)",
+            "80 g mixed salad greens (lettuce, radicchio)",
+            "80 g cherry tomatoes, halved",
+            "50 g feta cheese, cubed",
+            "1 tsp whole-grain mustard + 1 tsp olive oil + lemon juice (dressing)",
+            "Salt, black pepper",
+        ],
+        "instructions": [
+            "Season the steak with salt and pepper and sear in a hot pan for 3–4 minutes per side; rest for 5 minutes, then slice into strips.",
+            "Toss the mixed greens, halved cherry tomatoes, and cubed feta with the whole-grain mustard dressing.",
+            "Serve the sliced steak right next to the fresh salad.",
+        ],
+    },
+    {
+        "title": "Pesto Fusilli with Cherry Tomatoes & Mini Mozzarella",
+        "image_file": LUNCH_7_PATH,
+        "calories": "~540 kcal",
+        "ingredients": [
+            "90 g dry fusilli pasta",
+            "30 g basil pesto",
+            "100 g cherry tomatoes, halved",
+            "70 g mini mozzarella balls (bocconcini)",
+            "Freshly ground black pepper",
+        ],
+        "instructions": [
+            "Cook the fusilli in salted boiling water until al dente, then drain.",
+            "Toss the warm pasta with basil pesto until evenly coated.",
+            "Fold in the halved cherry tomatoes and mini mozzarella balls, finishing with freshly cracked black pepper.",
+        ],
+    },
+    {
+        "title": "Creamy Chicken & Broccoli Penne",
+        "image_file": LUNCH_8_PATH,
+        "calories": "~610 kcal",
+        "ingredients": [
+            "140 g chicken breast, cut into bite-sized pieces",
+            "85 g dry penne pasta",
+            "100 g broccoli florets",
+            "70 ml light cream + 20 g grated Parmesan cheese",
+            "1 tsp olive oil, garlic powder, salt, black pepper",
+        ],
+        "instructions": [
+            "Boil the penne pasta, adding the broccoli florets to the pot during the last 3 minutes of cooking; drain.",
+            "Season the chicken pieces with salt, pepper, and garlic powder, then sauté in olive oil until golden and cooked through.",
+            "Pour the light cream and Parmesan into the pan with the chicken, stir until creamy, then toss in the penne and broccoli.",
+        ],
+    },
+    {
+        "title": "Rigatoni with Creamy Avocado-Basil Pesto & Parmesan",
+        "image_file": LUNCH_9_PATH,
+        "calories": "~530 kcal",
+        "ingredients": [
+            "95 g dry rigatoni pasta",
+            "1/2 ripe avocado (~75 g)",
+            "15 g fresh basil leaves + 1 small clove garlic",
+            "20 g grated Parmesan cheese (plus extra for topping)",
+            "1 tbsp lemon juice, 1 tsp olive oil, salt, black pepper",
+        ],
+        "instructions": [
+            "Boil the rigatoni until al dente, reserving 2–3 tablespoons of pasta water.",
+            "Blend the avocado, basil, garlic, Parmesan, lemon juice, olive oil, salt, and reserved pasta water into a smooth green sauce.",
+            "Toss the hot rigatoni in the sauce and serve topped with grated Parmesan and sliced fresh basil.",
+        ],
+    },
+    {
+        "title": "Scrambled Egg, Avocado & Tomato Breakfast-Lunch Wrap",
+        "image_file": LUNCH_10_PATH,
+        "calories": "~500 kcal",
+        "ingredients": [
+            "1 large flour tortilla wrap (~65 g)",
+            "2 large eggs",
+            "1/2 ripe avocado, diced (~75 g)",
+            "50 g diced tomato",
+            "20 g shredded cheddar cheese",
+            "Microgreens, paprika, salt, black pepper",
+        ],
+        "instructions": [
+            "Scramble the eggs in a non-stick skillet over low heat, folding in the shredded cheddar cheese just before they finish cooking.",
+            "Layer the cheesy scrambled eggs, diced avocado, and diced tomatoes onto the center of the tortilla; season with salt and pepper.",
+            "Roll tightly into a wrap, toast briefly in a dry pan until golden grill marks appear, slice in half, and garnish with microgreens and a dusting of paprika.",
+        ],
+    },
+    {
+        "title": "Grilled Chicken & Quinoa Bowl with Avocado, Tomatoes & Cucumber",
+        "image_file": LUNCH_11_PATH,
+        "calories": "~525 kcal",
+        "ingredients": [
+            "150 g grilled chicken breast, sliced",
+            "120 g cooked quinoa",
+            "1/2 ripe avocado, sliced (~75 g)",
+            "80 g cherry tomatoes, quartered",
+            "80 g diced cucumber",
+            "1 tsp olive oil, paprika, garlic powder, salt, freshly ground black pepper",
+        ],
+        "instructions": [
+            "Season the chicken breast with salt, pepper, paprika, and garlic powder, then grill or pan-sear until cooked through and golden; let rest briefly and slice into strips.",
+            "Rinse and cook the quinoa according to package instructions, then fluff with a fork.",
+            "Assemble the bowl with cooked quinoa, sliced chicken, diced cucumber, quartered cherry tomatoes, and sliced avocado.",
+            "Drizzle lightly with olive oil and finish with freshly cracked black pepper.",
+        ],
+    },
+    {
+        "title": "Mediterranean Grilled Chicken & Quinoa Bowl with Chickpeas & Feta",
+        "image_file": LUNCH_12_PATH,
+        "calories": "~585 kcal",
+        "ingredients": [
+            "150 g grilled chicken breast, sliced",
+            "110 g cooked quinoa",
+            "60 g cooked or canned chickpeas (drained and rinsed)",
+            "1/2 ripe avocado, sliced (~75 g)",
+            "35 g crumbled feta cheese",
+            "60 g cherry tomatoes (halved), 60 g diced cucumber, 20 g thinly sliced red onion",
+            "Fresh parsley leaves, 1 tsp extra-virgin olive oil, 1 tsp lemon juice, salt, black pepper",
+        ],
+        "instructions": [
+            "Season the chicken breast with salt and pepper, grill until cooked through, and slice into strips.",
+            "Place the cooked quinoa in a wide bowl and arrange the sliced chicken, chickpeas, cucumber, cherry tomatoes, sliced avocado, red onion, and crumbled feta on top.",
+            "Garnish with fresh parsley, drizzle with olive oil and lemon juice, and season with black pepper.",
+        ],
+    },
+]
+
+
 def init_db():
     os.makedirs(AVATARS_DIR, exist_ok=True)
     conn = sqlite3.connect("fitlog.db")
@@ -367,7 +595,7 @@ def incarca_pixmap_preparat(image_file: str, width: int, height: int) -> QPixmap
     return canvas
 
 
-class CardPreparatBreakfast(QWidget):
+class CardPreparat(QWidget):
     clicked = pyqtSignal(dict)
 
     def __init__(self, recipe: dict, parent=None):
@@ -420,9 +648,10 @@ class CardPreparatBreakfast(QWidget):
 
 
 class DetaliiPreparatPage(QMainWindow):
-    def __init__(self, recipe: dict, fereastra_inapoi=None, current_user_email=None):
+    def __init__(self, recipe: dict, nume_categorie: str = "Breakfast", fereastra_inapoi=None, current_user_email=None):
         super().__init__()
         self.recipe = recipe
+        self.nume_categorie = nume_categorie
         self.fereastra_inapoi = fereastra_inapoi
         self.current_user_email = current_user_email
 
@@ -462,7 +691,7 @@ class DetaliiPreparatPage(QMainWindow):
         )
         btn_back.clicked.connect(self.go_back)
 
-        lbl_header = QLabel("Breakfast")
+        lbl_header = QLabel(self.nume_categorie)
         lbl_header.setStyleSheet(
             "color: white; font-size: 22px; font-weight: bold; font-family: Segoe UI;"
         )
@@ -597,6 +826,121 @@ class DetaliiPreparatPage(QMainWindow):
         """)
         layout.addWidget(scroll)
         self.setCentralWidget(widgetprincipal)
+
+    def go_back(self):
+        if self.fereastra_inapoi:
+            self.fereastra_inapoi.show()
+            self.close()
+
+
+class PaginaListaPreparate(QMainWindow):
+    def __init__(self, nume_categorie: str, recipes: list, fereastra_inapoi=None, current_user_email=None):
+        super().__init__()
+        self.nume_categorie = nume_categorie
+        self.recipes = recipes
+        self.fereastra_inapoi = fereastra_inapoi
+        self.current_user_email = current_user_email
+        self.fereastra_detalii = None
+
+        self.setWindowTitle(f"Fitlog - {nume_categorie}")
+        self.resize(380, 720)
+        self.setFixedHeight(720)
+        self.setFixedWidth(380)
+
+        widgetprincipal = QWidget()
+        widgetprincipal.setObjectName('widgetprincipal')
+        widgetprincipal.setStyleSheet(
+            f"#widgetprincipal{{\n"
+            f"border-image:url({BG_PATH});\n"
+            f"}}"
+        )
+        widgetprincipal.setContentsMargins(24, 15, 16, 30)
+
+        layout = QVBoxLayout(widgetprincipal)
+        layout.setSpacing(10)
+
+        header_layout = QHBoxLayout()
+        btn_back = QPushButton("←")
+        btn_back.setFixedSize(40, 40)
+        btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_back.setStyleSheet(
+            "QPushButton {"
+            "    color: black; "
+            "    font-size: 26px; "
+            "    font-weight: bold; "
+            "    background: transparent; "
+            "    border: none; "
+            "}"
+            "QPushButton:hover {"
+            "    color: white; "
+            "}"
+        )
+        btn_back.clicked.connect(self.go_back)
+
+        titlu = QLabel(nume_categorie)
+        titlu.setStyleSheet(
+            "color: white; font-size: 28px; font-weight: bold; font-family: Segoe UI;"
+        )
+
+        header_layout.addWidget(btn_back)
+        header_layout.addStretch()
+        header_layout.addWidget(titlu)
+        header_layout.addStretch()
+        header_layout.addSpacing(40)
+        layout.addLayout(header_layout)
+
+        list_container = QWidget()
+        list_container.setStyleSheet("background: transparent;")
+        list_layout = QVBoxLayout(list_container)
+        list_layout.setContentsMargins(4, 4, 6, 10)
+        list_layout.setSpacing(14)
+
+        for recipe in self.recipes:
+            card = CardPreparat(recipe)
+            card.clicked.connect(self.deschide_preparat)
+            list_layout.addWidget(card)
+
+        list_layout.addStretch()
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(list_container)
+        scroll.setStyleSheet("""
+            QScrollArea {
+                border: none;
+                background: transparent;
+            }
+            QScrollBar:vertical {
+                border: 1px solid rgba(255, 255, 255, 0.35);
+                background: rgba(0, 0, 0, 0.25);
+                width: 10px;
+                margin: 2px 0px 2px 2px;
+                border-radius: 5px;
+            }
+            QScrollBar::handle:vertical {
+                background: white;
+                min-height: 45px;
+                border-radius: 5px;
+            }
+            QScrollBar::handle:vertical:hover {
+                background: #FFB6D9;
+            }
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+                height: 0px;
+            }
+        """)
+        layout.addWidget(scroll)
+        self.setCentralWidget(widgetprincipal)
+
+    def deschide_preparat(self, recipe: dict):
+        self.fereastra_detalii = DetaliiPreparatPage(
+            recipe=recipe,
+            nume_categorie=self.nume_categorie,
+            fereastra_inapoi=self,
+            current_user_email=self.current_user_email
+        )
+        self.fereastra_detalii.show()
+        self.hide()
 
     def go_back(self):
         if self.fereastra_inapoi:
@@ -983,120 +1327,24 @@ class PaginaMasaGoala(QMainWindow):
             self.close()
 
 
-class BreakfastPage(QMainWindow):
+class BreakfastPage(PaginaListaPreparate):
     def __init__(self, fereastra_inapoi=None, current_user_email=None):
-        super().__init__()
-        self.fereastra_inapoi = fereastra_inapoi
-        self.current_user_email = current_user_email
-        self.fereastra_detalii = None
-        self.setWindowTitle("Fitlog - Breakfast")
-        self.resize(380, 720)
-        self.setFixedHeight(720)
-        self.setFixedWidth(380)
-
-        widgetprincipal = QWidget()
-        widgetprincipal.setObjectName('widgetprincipal')
-        widgetprincipal.setStyleSheet(
-            f"#widgetprincipal{{\n"
-            f"border-image:url({BG_PATH});\n"
-            f"}}"
-        )
-        widgetprincipal.setContentsMargins(24, 15, 16, 30)
-
-        layout = QVBoxLayout(widgetprincipal)
-        layout.setSpacing(10)
-
-        header_layout = QHBoxLayout()
-        btn_back = QPushButton("←")
-        btn_back.setFixedSize(40, 40)
-        btn_back.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn_back.setStyleSheet(
-            "QPushButton {"
-            "    color: black; "
-            "    font-size: 26px; "
-            "    font-weight: bold; "
-            "    background: transparent; "
-            "    border: none; "
-            "}"
-            "QPushButton:hover {"
-            "    color: white; "
-            "}"
-        )
-        btn_back.clicked.connect(self.go_back)
-
-        titlu = QLabel("Breakfast")
-        titlu.setStyleSheet(
-            "color: white; font-size: 28px; font-weight: bold; font-family: Segoe UI;"
+        super().__init__(
+            nume_categorie="Breakfast",
+            recipes=BREAKFAST_RECIPES,
+            fereastra_inapoi=fereastra_inapoi,
+            current_user_email=current_user_email
         )
 
-        header_layout.addWidget(btn_back)
-        header_layout.addStretch()
-        header_layout.addWidget(titlu)
-        header_layout.addStretch()
-        header_layout.addSpacing(40)
-        layout.addLayout(header_layout)
 
-        list_container = QWidget()
-        list_container.setStyleSheet("background: transparent;")
-        list_layout = QVBoxLayout(list_container)
-        list_layout.setContentsMargins(4, 4, 6, 10)
-        list_layout.setSpacing(14)
-
-        for recipe in BREAKFAST_RECIPES:
-            card = CardPreparatBreakfast(recipe)
-            card.clicked.connect(self.deschide_preparat)
-            list_layout.addWidget(card)
-
-        list_layout.addStretch()
-
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setWidget(list_container)
-        scroll.setStyleSheet("""
-            QScrollArea {
-                border: none;
-                background: transparent;
-            }
-            QScrollBar:vertical {
-                border: 1px solid rgba(255, 255, 255, 0.35);
-                background: rgba(0, 0, 0, 0.25);
-                width: 10px;
-                margin: 2px 0px 2px 2px;
-                border-radius: 5px;
-            }
-            QScrollBar::handle:vertical {
-                background: white;
-                min-height: 45px;
-                border-radius: 5px;
-            }
-            QScrollBar::handle:vertical:hover {
-                background: #FFB6D9;
-            }
-            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
-                height: 0px;
-            }
-        """)
-        layout.addWidget(scroll)
-        self.setCentralWidget(widgetprincipal)
-
-    def deschide_preparat(self, recipe: dict):
-        self.fereastra_detalii = DetaliiPreparatPage(
-            recipe=recipe,
-            fereastra_inapoi=self,
-            current_user_email=self.current_user_email
-        )
-        self.fereastra_detalii.show()
-        self.hide()
-
-    def go_back(self):
-        if self.fereastra_inapoi:
-            self.fereastra_inapoi.show()
-            self.close()
-
-
-class LunchPage(PaginaMasaGoala):
+class LunchPage(PaginaListaPreparate):
     def __init__(self, fereastra_inapoi=None, current_user_email=None):
-        super().__init__("Lunch", fereastra_inapoi=fereastra_inapoi, current_user_email=current_user_email)
+        super().__init__(
+            nume_categorie="Lunch",
+            recipes=LUNCH_RECIPES,
+            fereastra_inapoi=fereastra_inapoi,
+            current_user_email=current_user_email
+        )
 
 
 class DinnerPage(PaginaMasaGoala):
