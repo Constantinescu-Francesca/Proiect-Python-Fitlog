@@ -21,6 +21,21 @@ BG_PATH = os.path.join(BASE_DIR, "pozabackground.jpeg").replace("\\", "/")
 AVATARS_DIR = os.path.join(BASE_DIR, "avatars")
 LOGO_PATH = os.path.join(BASE_DIR, "logo.png")
 
+
+DINNER_1_PATH = os.path.join(BASE_DIR, "dinner1.jpeg").replace("\\", "/")
+DINNER_2_PATH = os.path.join(BASE_DIR, "dinner2.jpeg").replace("\\", "/")
+DINNER_3_PATH = os.path.join(BASE_DIR, "dinner3.jpeg").replace("\\", "/")
+DINNER_4_PATH = os.path.join(BASE_DIR, "dinner4.jpeg").replace("\\", "/")
+DINNER_5_PATH = os.path.join(BASE_DIR, "dinner5.jpeg").replace("\\", "/")
+DINNER_6_PATH = os.path.join(BASE_DIR, "dinner6.jpeg").replace("\\", "/")
+DINNER_7_PATH = os.path.join(BASE_DIR, "dinner7.jpeg").replace("\\", "/")
+DINNER_8_PATH = os.path.join(BASE_DIR, "dinner8.jpeg").replace("\\", "/")
+DINNER_9_PATH = os.path.join(BASE_DIR, "dinner9.jpeg").replace("\\", "/")
+DINNER_10_PATH = os.path.join(BASE_DIR, "dinner10.jpeg").replace("\\", "/")
+DINNER_11_PATH = os.path.join(BASE_DIR, "dinner11.jpeg").replace("\\", "/")
+DINNER_12_PATH = os.path.join(BASE_DIR, "dinner12.jpeg").replace("\\", "/")
+
+
 BREAKFAST_1_PATH = os.path.join(BASE_DIR, "breakfast1.jpeg").replace("\\", "/")
 BREAKFAST_2_PATH = os.path.join(BASE_DIR, "breakfast2.jpeg").replace("\\", "/")
 BREAKFAST_3_PATH = os.path.join(BASE_DIR, "breakfast3.jpeg").replace("\\", "/")
@@ -435,6 +450,216 @@ LUNCH_RECIPES = [
         ],
     },
 ]
+
+
+DINNER_RECIPES = [
+    {
+        "title": "Grilled Chicken Skewers with Mediterranean Salad & Tzatziki",
+        "image_file": DINNER_1_PATH,
+        "calories": "~540 kcal",
+        "ingredients": [
+            "160 g chicken breast or boneless thigh, cubed (for 2 skewers)",
+            "100 g diced cucumber & 100 g wedged tomatoes",
+            "30 g Kalamata olives, halved",
+            "60 g Greek yogurt tzatziki (with grated cucumber, garlic, dill, and olive oil)",
+            "1 tsp olive oil, dried oregano, lemon juice, salt, black pepper",
+        ],
+        "instructions": [
+            "Toss the chicken cubes with olive oil, oregano, lemon juice, salt, and pepper, thread onto two skewers, and grill over medium-high heat for 8–10 minutes until charred and cooked through.",
+            "Combine diced cucumber, wedged tomatoes, and halved Kalamata olives for the salad.",
+            "Plate the skewers alongside the salad and a small bowl of tzatziki drizzled with olive oil.",
+        ],
+    },
+    {
+        "title": "Grilled Garlic Shrimp Bowl with Rice, Carrots & Broccoli",
+        "image_file": DINNER_2_PATH,
+        "calories": "~490 kcal",
+        "ingredients": [
+            "150 g peeled shrimp",
+            "110 g cooked white or jasmine rice",
+            "80 g diced carrots",
+            "80 g broccoli and cauliflower florets",
+            "1 tsp olive oil, garlic powder, fresh parsley, salt, black pepper",
+        ],
+        "instructions": [
+            "Season the shrimp with salt, pepper, and garlic powder, then sear in a hot skillet or grill pan with a little oil for 1.5–2 minutes per side until pink and charred.",
+            "Sauté or steam the diced carrots and broccoli/cauliflower florets until tender-crisp.",
+            "Serve the shrimp over cooked rice with the carrots and broccoli/cauliflower on the side, garnished with chopped fresh parsley.",
+        ],
+    },
+    {
+        "title": "Loaded Ground Beef Taco Bowl with Guacamole & Cheddar",
+        "image_file": DINNER_3_PATH,
+        "calories": "~660 kcal",
+        "ingredients": [
+            "140 g lean ground beef",
+            "110 g cooked white rice",
+            "60 g guacamole (mashed avocado with lime, cilantro, and salt)",
+            "60 g diced tomatoes",
+            "35 g shredded cheddar cheese",
+            "Fresh cilantro, taco seasoning (cumin, paprika, garlic), salt, pepper",
+        ],
+        "instructions": [
+            "Brown the ground beef in a skillet with taco spices, salt, and pepper until cooked through.",
+            "Spoon the cooked rice into a bowl and top with sections of seasoned ground beef, shredded cheddar cheese, diced tomatoes, guacamole, and chopped fresh cilantro.",
+        ],
+    },
+    {
+        "title": "Crispy Chicken Rice Bowl with Sweet Corn, Tomatoes & Cucumber",
+        "image_file": DINNER_4_PATH,
+        "calories": "~630 kcal",
+        "ingredients": [
+            "150 g crispy breaded chicken breast/thigh, sliced",
+            "110 g cooked white rice",
+            "60 g sweet corn kernels",
+            "60 g diced tomatoes & 70 g sliced cucumber",
+            "Leaf lettuce, 1 tsp olive oil or light dressing, salt, pepper",
+        ],
+        "instructions": [
+            "Pan-fry or air-fry the breaded chicken until golden and crispy, then slice into strips.",
+            "Arrange the cooked rice, sliced crispy chicken, sliced cucumber, sweet corn, and diced tomatoes in a bowl lined with lettuce leaves.",
+        ],
+    },
+    {
+        "title": "Sesame Garlic Shrimp Bowl with Rice & Avocado",
+        "image_file": DINNER_5_PATH,
+        "calories": "~550 kcal",
+        "ingredients": [
+            "150 g cooked or sautéed shrimp",
+            "120 g cooked white or jasmine rice",
+            "1/2 ripe avocado, sliced (~75 g)",
+            "1 tbsp white and black sesame seeds",
+            "2 tbsp sliced green onions, 1 tsp light mayo/sriracha glaze or soy sauce",
+        ],
+        "instructions": [
+            "Cook the shrimp and toss lightly with your chosen glaze or seasoning.",
+            "Place the rice in a bowl and top with the shrimp and sliced avocado.",
+            "Sprinkle generously with white and black sesame seeds and sliced green onions.",
+        ],
+    },
+    {
+        "title": "Pan-Seared Salmon Fillet with Crispy Potato Wedges & Broccoli",
+        "image_file": DINNER_6_PATH,
+        "calories": "~670 kcal",
+        "ingredients": [
+            "170 g salmon fillet",
+            "160 g baby or Yukon gold potatoes, halved/quartered",
+            "100 g broccoli florets",
+            "1.5 tsp olive oil, lemon wedges, garlic powder, salt, freshly cracked black pepper",
+        ],
+        "instructions": [
+            "Toss the potato halves with a little oil, salt, and pepper, and roast in the oven or air fryer at 200°C (400°F) for 20–25 minutes until golden and tender.",
+            "Steam or blanch the broccoli florets until bright green and tender.",
+            "Season the salmon with salt and cracked black pepper and pan-sear in a lightly oiled skillet for 3–4 minutes per side; serve with the roasted potatoes, broccoli, and lemon wedges.",
+        ],
+    },
+    {
+        "title": "Herb Grilled Chicken with Mashed Potatoes & Arugula Tomato Salad",
+        "image_file": DINNER_7_PATH,
+        "calories": "~580 kcal",
+        "ingredients": [
+            "160 g grilled chicken breast, sliced",
+            "160 g mashed potatoes + 1 tsp butter + chopped chives",
+            "60 g fresh arugula, 60 g halved cherry tomatoes, 40 g sliced cucumber",
+            "1 tsp olive oil + splash of lemon juice or balsamic (for salad)",
+            "Salt, black pepper, Italian herbs",
+        ],
+        "instructions": [
+            "Season the chicken breast with salt, pepper, and herbs, grill or pan-sear until cooked through, and slice.",
+            "Mash boiled potatoes with a touch of salt, pepper, and a small pat of butter on top, garnished with chives.",
+            "Toss arugula, halved cherry tomatoes, and cucumber with a light dressing and plate alongside the chicken and mash.",
+        ],
+    },
+    {
+        "title": "Grilled Chicken with Mashed Potatoes & Creamy Coleslaw",
+        "image_file": DINNER_8_PATH,
+        "calories": "~640 kcal",
+        "ingredients": [
+            "170 g grilled chicken breast or tenders",
+            "160 g mashed potatoes + parsley",
+            "100 g coleslaw (shredded cabbage and carrots tossed in a light yogurt/mayo dressing)",
+            "1 tsp olive oil, garlic powder, paprika, salt, black pepper",
+        ],
+        "instructions": [
+            "Season the chicken pieces with salt, pepper, garlic powder, and paprika, then cook in a skillet or grill until golden and juicy.",
+            "Prepare creamy mashed potatoes and mix shredded cabbage and carrots with a light dressing for the slaw.",
+            "Serve the chicken with mashed potatoes and coleslaw on the side.",
+        ],
+    },
+    {
+        "title": "Loaded Baked Sweet Potato with Ground Beef, Guacamole & Salsa",
+        "image_file": DINNER_9_PATH,
+        "calories": "~590 kcal",
+        "ingredients": [
+            "1 large sweet potato (~220–250 g)",
+            "120 g seasoned lean ground beef",
+            "50 g guacamole + 2 tbsp tomato salsa",
+            "25 g diced tomatoes & red onion + 20 g shredded cheddar cheese",
+            "Fresh cilantro, lime wedge, salt, pepper",
+        ],
+        "instructions": [
+            "Bake the whole sweet potato at 200°C (400°F) for 35–45 minutes (or air-fry) until soft inside, then slice lengthwise and fluff the flesh.",
+            "Cook the seasoned ground beef in a skillet until browned.",
+            "Spoon the ground beef into the sweet potato and top with shredded cheddar, salsa, guacamole, diced tomatoes/onion, and cilantro; serve with a lime wedge.",
+        ],
+    },
+    {
+        "title": "Herb Burger Patties with Roasted Potato Wedges, Grilled Zucchini & Tomatoes",
+        "image_file": DINNER_10_PATH,
+        "calories": "~680 kcal",
+        "ingredients": [
+            "2 lean beef or turkey burger patties (~180 g total cooked weight), seasoned with herbs and parsley",
+            "160 g potato wedges, seasoned and roasted",
+            "80 g sliced zucchini, grilled with grill marks",
+            "80 g halved cherry tomatoes",
+            "1.5 tsp olive oil, salt, black pepper, garlic/paprika",
+        ],
+        "instructions": [
+            "Season potato wedges and roast or air-fry until crisp and golden.",
+            "Grill or pan-sear the burger patties and sliced zucchini until cooked through and nicely charred.",
+            "Plate the patties with potato wedges, grilled zucchini slices, and halved cherry tomatoes.",
+        ],
+    },
+    {
+        "title": "Grilled Chicken Strips with Sweet Potato Fries, Avocado Tomato Salad & Tzatziki",
+        "image_file": DINNER_11_PATH,
+        "calories": "~610 kcal",
+        "ingredients": [
+            "150 g grilled chicken breast strips",
+            "160 g sweet potato fries (baked or air-fried)",
+            "1/2 ripe avocado, diced (~75 g)",
+            "70 g cherry tomatoes, halved",
+            "25 g thinly sliced red onion",
+            "60 g Greek yogurt tzatziki (with grated cucumber, garlic, dill, and olive oil)",
+            "Fresh parsley, 1.5 tsp olive oil, salt, black pepper, paprika",
+        ],
+        "instructions": [
+            "Cut sweet potatoes into fries, toss with a little oil, salt, pepper, and paprika, and bake or air-fry at 200°C (400°F) for 20–25 minutes until crispy and tender.",
+            "Season the chicken strips with salt, pepper, and herbs, then grill or pan-sear until golden and cooked through.",
+            "Toss diced avocado, halved cherry tomatoes, and thinly sliced red onion for the salad.",
+            "Plate the chicken strips, sweet potato fries, salad, and tzatziki, garnishing with chopped fresh parsley.",
+        ],
+    },
+    {
+        "title": "Greek Chicken Gyros Plate with Fries, Tzatziki, Feta & Greek Salad",
+        "image_file": DINNER_12_PATH,
+        "calories": "~690 kcal",
+        "ingredients": [
+            "160 g spiced grilled chicken breast, sliced",
+            "140 g crispy french fries (baked or air-fried)",
+            "60 g Greek yogurt tzatziki",
+            "35 g crumbled feta cheese (sprinkled with oregano and olive oil)",
+            "70 g diced cucumber, 60 g halved cherry tomatoes, 30 g sliced red onion, 25 g Kalamata olives",
+            "1.5 tsp olive oil, dried oregano, lemon juice, salt, black pepper",
+        ],
+        "instructions": [
+            "Season the chicken breast with oregano, salt, pepper, and a touch of oil, grill or pan-sear until charred and cooked through, and slice.",
+            "Bake or air-fry the fries until golden and crisp.",
+            "Assemble the plate with sliced chicken, fries, tzatziki, crumbled feta with oregano, sliced red onion, and a mix of cucumber, cherry tomatoes, and Kalamata olives.",
+        ],
+    },
+]
+
 
 
 def init_db():
@@ -1347,9 +1572,14 @@ class LunchPage(PaginaListaPreparate):
         )
 
 
-class DinnerPage(PaginaMasaGoala):
+class DinnerPage(PaginaListaPreparate):
     def __init__(self, fereastra_inapoi=None, current_user_email=None):
-        super().__init__("Dinner", fereastra_inapoi=fereastra_inapoi, current_user_email=current_user_email)
+        super().__init__(
+            nume_categorie="Dinner",
+            recipes=DINNER_RECIPES,
+            fereastra_inapoi=fereastra_inapoi,
+            current_user_email=current_user_email
+        )
 
 
 class SnackPage(PaginaMasaGoala):
