@@ -13,7 +13,8 @@ from PyQt6.QtGui import (
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QLabel, QVBoxLayout, QPushButton, QMainWindow,
     QGraphicsDropShadowEffect, QLineEdit, QComboBox, QHBoxLayout, QScrollArea,
-    QMessageBox, QGridLayout, QTextEdit, QFileDialog, QGraphicsOpacityEffect
+    QMessageBox, QGridLayout, QTextEdit, QFileDialog, QGraphicsOpacityEffect,
+    QDialog
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -725,6 +726,137 @@ def salveaza_antrenament_detaliat(data_str, workout_type="Workout", activ=True):
     conn.close()
 
 
+class NotificareAntrenamentDialog(QDialog):
+    def __init__(self, tip_antrenament: str, data_qdate: QDate, parent=None):
+        super().__init__(parent)
+        self.setWindowFlags(Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setModal(True)
+        self.setFixedSize(316, 265)
+
+        outer_layout = QVBoxLayout(self)
+        outer_layout.setContentsMargins(8, 8, 8, 12)
+
+        card = QWidget()
+        card.setObjectName("notif_card")
+        card.setStyleSheet(
+            "#notif_card {"
+            "    background-color: white;"
+            "    border: 2px solid #1A1A1A;"
+            "    border-radius: 22px;"
+            "}"
+        )
+        card_shadow = QGraphicsDropShadowEffect(card)
+        card_shadow.setBlurRadius(18)
+        card_shadow.setOffset(0, 6)
+        card_shadow.setColor(QColor(0, 0, 0, 95))
+        card.setGraphicsEffect(card_shadow)
+
+        card_layout = QVBoxLayout(card)
+        card_layout.setContentsMargins(20, 18, 20, 20)
+        card_layout.setSpacing(10)
+
+        badge = QLabel("✓")
+        badge.setFixedSize(54, 54)
+        badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        badge.setStyleSheet(
+            "background-color: #FF5CA8;"
+            "color: white;"
+            "border: 2px solid #1A1A1A;"
+            "border-radius: 27px;"
+            "font-size: 26px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+        )
+        card_layout.addWidget(badge, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        lbl_titlu = QLabel("Workout Logged!")
+        lbl_titlu.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lbl_titlu.setStyleSheet(
+            "color: #1A1A1A;"
+            "font-size: 21px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+            "background: transparent;"
+        )
+        card_layout.addWidget(lbl_titlu)
+
+        lbl_grupa = QLabel(tip_antrenament)
+        lbl_grupa.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lbl_grupa.setStyleSheet(
+            "color: #FF5CA8;"
+            "background-color: #FFF0F7;"
+            "border: 1px solid #FFB6D9;"
+            "border-radius: 12px;"
+            "padding: 4px 14px;"
+            "font-size: 16px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+        )
+        card_layout.addWidget(lbl_grupa, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        lbl_data = QLabel(f"Added to your calendar for\n{data_qdate.toString('dddd, dd MMM yyyy')}")
+        lbl_data.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        lbl_data.setWordWrap(True)
+        lbl_data.setStyleSheet(
+            "color: #555555;"
+            "font-size: 13px;"
+            "font-weight: bold;"
+            "font-family: Segoe UI;"
+            "background: transparent;"
+        )
+        card_layout.addWidget(lbl_data)
+
+        card_layout.addSpacing(4)
+
+        btn_ok = QPushButton("Awesome!")
+        btn_ok.setFixedHeight(38)
+        btn_ok.setFixedWidth(150)
+        btn_ok.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn_ok.setStyleSheet(
+            "QPushButton {"
+            "    color: white;"
+            "    background-color: black;"
+            "    border: none;"
+            "    border-radius: 19px;"
+            "    font-size: 15px;"
+            "    font-weight: bold;"
+            "    font-family: Segoe UI;"
+            "}"
+            "QPushButton:hover {"
+            "    background-color: #FF5CA8;"
+            "}"
+        )
+        btn_shadow = QGraphicsDropShadowEffect(btn_ok)
+        btn_shadow.setBlurRadius(0)
+        btn_shadow.setOffset(0, 4)
+        btn_shadow.setColor(QColor(85, 85, 85))
+        btn_ok.setGraphicsEffect(btn_shadow)
+        btn_ok.clicked.connect(self.accept)
+
+        card_layout.addWidget(btn_ok, alignment=Qt.AlignmentFlag.AlignHCenter)
+        outer_layout.addWidget(card)
+
+        if parent is not None:
+            parent_geo = parent.frameGeometry()
+            self.move(
+                parent_geo.center().x() - self.width() // 2,
+                parent_geo.center().y() - self.height() // 2
+            )
+
+
+def fixeaza_antrenament_in_calendar(parent_widget, tip_antrenament: str, target_date: QDate = None):
+    data_qdate = target_date if (target_date and target_date.isValid()) else QDate.currentDate()
+    data_iso = data_qdate.toString(Qt.DateFormat.ISODate)
+    salveaza_antrenament_detaliat(data_iso, workout_type=tip_antrenament, activ=True)
+    dialog = NotificareAntrenamentDialog(
+        tip_antrenament=tip_antrenament,
+        data_qdate=data_qdate,
+        parent=parent_widget
+    )
+    dialog.exec()
+
+
 def hash_password(password):
     return hashlib.sha256(password.encode('utf-8')).hexdigest()
 
@@ -1277,10 +1409,11 @@ class SplashScreen(QWidget):
 
 
 class Upperbody(QMainWindow):
-    def __init__(self, fereastra_upper=None, current_user_email=None):
+    def __init__(self, fereastra_upper=None, current_user_email=None, target_date=None):
         super().__init__()
         self.fereastra_upper = fereastra_upper
         self.current_user_email = current_user_email
+        self.target_date = target_date or QDate.currentDate()
         self.setWindowTitle('Fitlog - UpperBody')
         self.resize(380, 720)
         self.setFixedHeight(720)
@@ -1325,23 +1458,30 @@ class Upperbody(QMainWindow):
         layout.addSpacing(40)
 
         Chest = creeaza_buton_meniu_roz("Chest")
+        Chest.clicked.connect(lambda: self.selecteaza_grupa("Chest"))
         layout.addWidget(Chest, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
 
         Arms = creeaza_buton_meniu_roz("Arms")
+        Arms.clicked.connect(lambda: self.selecteaza_grupa("Arms"))
         layout.addWidget(Arms, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
         Shoulders = creeaza_buton_meniu_roz("Shoulders")
+        Shoulders.clicked.connect(lambda: self.selecteaza_grupa("Shoulders"))
         layout.addWidget(Shoulders, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
         Back = creeaza_buton_meniu_roz("Back")
+        Back.clicked.connect(lambda: self.selecteaza_grupa("Back"))
         layout.addWidget(Back, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addSpacing(20)
         layout.addStretch()
         self.setCentralWidget(widgetprincipal)
+
+    def selecteaza_grupa(self, grupa: str):
+        fixeaza_antrenament_in_calendar(self, grupa, self.target_date)
 
     def go_back(self):
         if self.fereastra_upper:
@@ -1350,10 +1490,11 @@ class Upperbody(QMainWindow):
 
 
 class Lowerbody(QMainWindow):
-    def __init__(self, fereastra_lower=None, current_user_email=None):
+    def __init__(self, fereastra_lower=None, current_user_email=None, target_date=None):
         super().__init__()
         self.fereastra_lower = fereastra_lower
         self.current_user_email = current_user_email
+        self.target_date = target_date or QDate.currentDate()
         self.setWindowTitle('Fitlog - LowerBody')
         self.resize(380, 720)
         self.setFixedHeight(720)
@@ -1396,17 +1537,22 @@ class Lowerbody(QMainWindow):
         layout.addWidget(Titlul, alignment=Qt.AlignmentFlag.AlignHCenter)
         layout.addSpacing(40)
         Glutes = creeaza_buton_meniu_roz("Glutes")
+        Glutes.clicked.connect(lambda: self.selecteaza_grupa("Glutes"))
         layout.addWidget(Glutes, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
 
         Legs = creeaza_buton_meniu_roz("Legs")
+        Legs.clicked.connect(lambda: self.selecteaza_grupa("Legs"))
         layout.addWidget(Legs, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
 
         layout.addStretch()
         self.setCentralWidget(widgetprincipal)
+
+    def selecteaza_grupa(self, grupa: str):
+        fixeaza_antrenament_in_calendar(self, grupa, self.target_date)
 
     def go_back(self):
         if self.fereastra_lower:
@@ -1415,10 +1561,11 @@ class Lowerbody(QMainWindow):
 
 
 class sport(QMainWindow):
-    def __init__(self, fereastra_sport=None, current_user_email=None):
+    def __init__(self, fereastra_sport=None, current_user_email=None, target_date=None):
         super().__init__()
         self.fereastra_sport = fereastra_sport
         self.current_user_email = current_user_email
+        self.target_date = target_date or QDate.currentDate()
         self.setWindowTitle('Fitlog - Sport')
         self.resize(380, 720)
         self.setFixedHeight(720)
@@ -1472,10 +1619,12 @@ class sport(QMainWindow):
 
         layout.addSpacing(20)
         Core = creeaza_buton_meniu_roz("Core")
+        Core.clicked.connect(lambda: self.selecteaza_antrenament("Core"))
         layout.addWidget(Core, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
         Cardio = creeaza_buton_meniu_roz("Cardio")
+        Cardio.clicked.connect(lambda: self.selecteaza_antrenament("Cardio"))
         layout.addWidget(Cardio, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         layout.addSpacing(20)
@@ -1484,13 +1633,24 @@ class sport(QMainWindow):
         LowerBody.clicked.connect(self.paginalower)
         self.setCentralWidget(widgetprincipal)
 
+    def selecteaza_antrenament(self, tip: str):
+        fixeaza_antrenament_in_calendar(self, tip, self.target_date)
+
     def paginaupper(self):
-        self.fereastranoua = Upperbody(fereastra_upper=self, current_user_email=self.current_user_email)
+        self.fereastranoua = Upperbody(
+            fereastra_upper=self,
+            current_user_email=self.current_user_email,
+            target_date=self.target_date
+        )
         self.fereastranoua.show()
         self.hide()
 
     def paginalower(self):
-        self.fereastranoua = Lowerbody(fereastra_lower=self, current_user_email=self.current_user_email)
+        self.fereastranoua = Lowerbody(
+            fereastra_lower=self,
+            current_user_email=self.current_user_email,
+            target_date=self.target_date
+        )
         self.fereastranoua.show()
         self.hide()
 
@@ -1848,13 +2008,20 @@ class PaginaCalendar(QMainWindow):
         )
         layout_act = QVBoxLayout(action_card)
         layout_act.setContentsMargins(16, 14, 16, 16)
-        layout_act.setSpacing(10)
+        layout_act.setSpacing(8)
 
         self.lbl_data_selectata = QLabel("")
         self.lbl_data_selectata.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl_data_selectata.setStyleSheet(
             "color: #333333; font-size: 16px; font-weight: bold; font-family: Segoe UI;"
         )
+
+        self.lbl_tip_antrenament = QLabel("")
+        self.lbl_tip_antrenament.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lbl_tip_antrenament.setStyleSheet(
+            "color: #FF5CA8; font-size: 14px; font-weight: bold; font-family: Segoe UI;"
+        )
+        self.lbl_tip_antrenament.hide()
 
         self.btn_marcheaza_antrenament = QPushButton("Mark workout done")
         self.btn_marcheaza_antrenament.setFixedHeight(42)
@@ -1868,6 +2035,7 @@ class PaginaCalendar(QMainWindow):
         self.btn_marcheaza_antrenament.setGraphicsEffect(shadow)
 
         layout_act.addWidget(self.lbl_data_selectata)
+        layout_act.addWidget(self.lbl_tip_antrenament)
         layout_act.addWidget(self.btn_marcheaza_antrenament)
         layout.addWidget(action_card)
 
@@ -1875,16 +2043,21 @@ class PaginaCalendar(QMainWindow):
         self.setCentralWidget(widgetprincipal)
         self.actualizeaza_calendar()
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.workout_dates = self.incarca_antrenamente()
+        self.actualizeaza_calendar()
+
     def incarca_antrenamente(self):
         conn = sqlite3.connect("fitlog.db")
         cursor = conn.cursor()
-        cursor.execute("SELECT workout_date FROM workouts WHERE done = 1")
+        cursor.execute("SELECT workout_date, COALESCE(workout_type, 'Workout') FROM workouts WHERE done = 1")
         rows = cursor.fetchall()
         conn.close()
-        return {r[0] for r in rows}
+        return {r[0]: (r[1] or "Workout") for r in rows}
 
-    def salveaza_antrenament(self, data_str, activ):
-        salveaza_antrenament_detaliat(data_str, workout_type="Workout", activ=activ)
+    def salveaza_antrenament(self, data_str, activ, workout_type="Workout"):
+        salveaza_antrenament_detaliat(data_str, workout_type=workout_type, activ=activ)
 
     def actualizeaza_calendar(self):
         azi = QDate.currentDate()
@@ -1963,7 +2136,10 @@ class PaginaCalendar(QMainWindow):
         self.lbl_data_selectata.setText(self.selected_date.toString("dddd, dd MMM yyyy"))
 
         if este_marcat:
-            self.btn_marcheaza_antrenament.setText("Workout done ✓")
+            tip = self.workout_dates[data_iso]
+            self.lbl_tip_antrenament.setText(f"Workout: {tip}")
+            self.lbl_tip_antrenament.show()
+            self.btn_marcheaza_antrenament.setText(f"{tip} done ✓")
             self.btn_marcheaza_antrenament.setStyleSheet(
                 "QPushButton {"
                 "color: white;"
@@ -1979,6 +2155,7 @@ class PaginaCalendar(QMainWindow):
                 "}"
             )
         else:
+            self.lbl_tip_antrenament.hide()
             self.btn_marcheaza_antrenament.setText("Mark workout done")
             self.btn_marcheaza_antrenament.setStyleSheet(
                 "QPushButton {"
@@ -2006,11 +2183,11 @@ class PaginaCalendar(QMainWindow):
     def comuta_antrenament(self):
         data_iso = self.selected_date.toString(Qt.DateFormat.ISODate)
         if data_iso in self.workout_dates:
-            self.workout_dates.remove(data_iso)
+            del self.workout_dates[data_iso]
             self.salveaza_antrenament(data_iso, False)
         else:
-            self.workout_dates.add(data_iso)
-            self.salveaza_antrenament(data_iso, True)
+            self.workout_dates[data_iso] = "Workout"
+            self.salveaza_antrenament(data_iso, True, workout_type="Workout")
         self.actualizeaza_calendar()
 
     def luna_anterioara(self):
@@ -3238,7 +3415,11 @@ class paginadestart(QMainWindow):
             self.actualizeaza_calendar()
 
     def meniusport(self):
-        self.fereastranoua = sport(fereastra_sport=self, current_user_email=self.current_user_email)
+        self.fereastranoua = sport(
+            fereastra_sport=self,
+            current_user_email=self.current_user_email,
+            target_date=self.selected_date
+        )
         self.fereastranoua.show()
         self.hide()
 
